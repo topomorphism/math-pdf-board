@@ -125,3 +125,8 @@ html #tv.qb.qb .tvf.tvf .pens{grid-template-columns:repeat(3,46px);grid-auto-row
 @media(max-width:800px){.top .wrap{padding-block:5px}.terms button,.terms button:last-child{min-height:42px;border-top:0}.side{min-height:0;padding-block:5px 8px}}
 @media(min-width:1700px){.side{min-height:calc(77dvh - 58px)}}
 html,body{overscroll-behavior-x:none}
+/* 頁碼標註：貼在每頁左上角，捲動時停在看得到的地方 */
+.pg .pn{position:sticky;display:block;width:max-content;top:8px;left:8px;margin:0;translate:8px 8px;z-index:1;padding:1px 11px;border-radius:5px;background:#dfe7f1d9;color:#1f3a5f;font:700 clamp(24px,2vw,38px)/1.45 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums;pointer-events:none;user-select:none}
+/* 貼紙 */
+.pj.stk-on .pj-scroll,.pj.stk-on #ink{cursor:copy}.stp{position:fixed;z-index:40;border:2px dashed #b08a00;background:#fff6c4b0;pointer-events:none}
+.stc{position:fixed;z-index:90;display:flex;gap:8px;padding:8px;background:#fff;border:1px solid var(--blue);border-radius:6px;box-shadow:0 6px 20px #0003}.stc button{width:42px;height:42px;border:1.5px solid #8c98aa;border-radius:50%;padding:0}.stc button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:1px}

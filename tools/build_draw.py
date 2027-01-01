@@ -111,4 +111,63 @@ r("  load(id) { // 換題：存舊的、開新的", """  off() { if (!INK) retur
   load(id, keep) { // 換題：存舊的、開新的""")
 r("H.on = T.tool !== 'hand'; const c = document.createElement('canvas'); c.id = 'ink';", "H.on = T.tool !== 'hand'; if (!(keep && H.cv._tp)) { const c = document.createElement('canvas'); c._tp = 1; c.id = 'ink';")
 r("H.cv.replaceWith(c); H.cv = c; touchPan(c); INK = inkOpen(id, {});", "H.cv.replaceWith(c); H.cv = c; touchPan(c); } INK = inkOpen(id, {});")
+# 12 貼紙（便利貼，2027-01-02 使用者指定）：只用筆寫；可移動、放大縮小、收合、五種淡色。種類 'st'：p 是寫字的框，橫條在框的上方；寫在上面的筆跡記 sk＝貼紙的 uid，收合時收進 obs
+r("""aria-label="${nm}"`); }).join('') + '</span>' : b('tool',""", """aria-label="${nm}"`); }).join('') + `</span><button type="button" data-stk aria-pressed="${!!T.stk}" title="貼一張便利貼">貼紙</button>` : b('tool',""")
+r("at = L.findIndex(o => o.k === 'cp' && clipRas(o))", "at = L.findIndex(o => o.k === 'st' || (o.k === 'cp' && clipRas(o)))")
+r("if (o.k === 'cp' && clipRas(o)) top(); iDraw(g, o);", "if (o.k === 'st' || (o.k === 'cp' && clipRas(o))) top(); iDraw(g, o);")
+r("M = iL().filter(o => { if (LINKED[o.k]", "M = iL().filter(o => { if (o.k === 'st' || LINKED[o.k]")
+r("  L.forEach(o => {\n    if ((o.k !== 'p' && o.k !== 'h') || o.lk", "  const sv = stCover(P, L); L.forEach((o, oi) => {\n    if ((o.k !== 'p' && o.k !== 'h') || oi < sv || o.lk")
+r("iPush(); iL().push(k.raw); iPush();", "iPush(); iL().push(k.raw); stOwn(); iPush();")
+r("/* ===== 題庫銜接（host） ===== */", """/* ===== 貼紙 ===== */
+const STC = ['#ffffff', '#fff6c4', '#dcebfb', '#dff2d8', '#fce1ea'], STB = ['#e6eaf0', '#f5df82', '#abcdf0', '#b3dca6', '#f2b6c8'], STN = ['白色', '粉黃', '粉藍', '粉綠', '粉紅'];
+const stS = (u, o) => Math.min(Math.max(84, Math.min(260, 34 / u)), (o.p[2] - o.p[0]) / 3.6); // 橫條高度（單位）；u：1 單位是幾 px。縮小看時橫條不跟著變太小，才點得到
+GEOX.st = (o, G) => { const [a, b, c, d] = o.p; G.l.push({ p: [a, b, c, b, c, d, a, d, a, b], w: 0, one: true, nk: 1 }); };
+{ const f0 = iDist; iDist = function (o) { return o.k === 'st' ? Infinity : f0.apply(this, arguments); }; }
+{ const f0 = iDraw; iDraw = function (g, o, top) {
+  if (o.k !== 'st') return f0.apply(this, arguments); if (top || o.hid) return; const [a, b, c, d] = o.p, u = Math.abs(g.getTransform().a) / Math.min(2, window.devicePixelRatio || 1), S = stS(u, o), k = o.c || 0, L = (...q) => { g.beginPath(); for (let i = 0; i < q.length; i += 2) i ? g.lineTo(q[i], q[i + 1]) : g.moveTo(q[0], q[1]); g.stroke(); }, ink = '#33415a', w = a + S * 1.5;
+  g.save(); g.setLineDash([]); g.lineCap = g.lineJoin = 'round'; g.save(); g.shadowColor = 'rgba(20, 30, 50, 0.32)'; g.shadowBlur = 9 * Math.min(2, window.devicePixelRatio || 1); g.shadowOffsetY = 3 * Math.min(2, window.devicePixelRatio || 1); g.fillStyle = STB[k]; if (o.fd) g.fillRect(a, b - S, w - a, S); else g.fillRect(a, b - S, c - a, d - b + S); g.restore();
+  g.lineWidth = 1.2 / u; g.strokeStyle = 'rgba(51, 65, 90, 0.45)';
+  if (o.fd) { g.strokeRect(a, b - S, w - a, S); g.strokeStyle = ink; g.lineWidth = S * 0.055; const x = a + S * 0.45, y = b - S * 0.78; g.fillStyle = STC[k]; g.beginPath(); g.rect(x, y, S * 0.6, S * 0.56); g.fill(); g.stroke(); L(x + S * 0.13, y + S * 0.19, x + S * 0.47, y + S * 0.19); L(x + S * 0.13, y + S * 0.36, x + S * 0.36, y + S * 0.36); g.restore(); return; }
+  g.fillStyle = STC[k]; g.fillRect(a, b, c - a, d - b); g.strokeRect(a, b - S, c - a, d - b + S); g.strokeStyle = ink; g.lineWidth = S * 0.07; const m = b - S / 2;
+  L(a + S * 0.32, m, a + S * 0.68, m); L(c - S * 1.66, m - S * 0.16, c - S * 1.34, m + S * 0.16); L(c - S * 1.34, m - S * 0.16, c - S * 1.66, m + S * 0.16); // 收合、刪除
+  g.beginPath(); g.arc(c - S / 2, m, S * 0.25, 0, 7); g.fillStyle = STC[k]; g.fill(); g.lineWidth = S * 0.05; g.stroke(); // 顏色
+  g.strokeStyle = 'rgba(51, 65, 90, 0.5)'; g.lineWidth = S * 0.05; const e = S * 0.12; L(c - S * 0.5, d - e, c - e, d - S * 0.5); L(c - S * 0.27, d - e, c - e, d - S * 0.27); g.restore(); // 右下角：拖曳改大小
+}; }
+const stBody = (o, x, y) => x >= o.p[0] && x <= o.p[2] && y >= o.p[1] && y <= o.p[3];
+function stFind(L, x, y, u, off) { // 最上面那張貼紙的哪個部分
+  for (let i = L.length - 1; i >= 0; i--) { const o = L[i]; if (o.k !== 'st' || o.hid) continue; const [ex, ey] = off ? off(o) : [0, 0], X = x - ex, Y = y - ey, [a, b, c, d] = o.p, S = stS(u, o), z = p => ({ uid: o.uid, c: o.c || 0, part: p });
+    if (o.fd) { if (X >= a - S * 0.1 && X <= a + S * 1.6 && Y >= b - S * 1.1 && Y <= b + S * 0.1) return z('tab'); continue; }
+    if (X >= c - S * 0.7 && X <= c + S * 0.3 && Y >= d - S * 0.7 && Y <= d + S * 0.3) return z('size'); if (X < a || X > c || Y < b - S || Y > d) continue; if (Y >= b) return z('body');
+    return z(X > c - S ? 'col' : X > c - S * 2 ? 'del' : X < a + S ? 'fold' : 'bar'); } return null;
+}
+function stCover(P, L) { let m = -1; L.forEach((o, i) => { if (o.k === 'st' && !o.fd && !o.hid && P.every(q => stBody(o, q[0], q[1]))) m = i; }); return m; } // 橡皮擦在貼紙上：不擦到底下的筆跡
+function stOwn() { const L = iL(), n = L.length - 1, o = L[n]; if (!o || (o.k !== 'p' && o.k !== 'h') || o.sk !== undefined) return; for (let i = n - 1; i >= 0; i--) if (L[i].k === 'st' && !L[i].fd && stBody(L[i], o.p[0], o.p[1])) { o.sk = L[i].uid; return; } }
+{ const f0 = iDone; iDone = function () { stOwn(); return f0.apply(this, arguments); }; }
+const stGet = uid => iL().find(o => o.k === 'st' && o.uid === uid), stMates = o => iL().filter(q => q.sk === o.uid);
+const stPage = () => { if (!T.board) { const R = rectOf(H.zf ? blockOf('pg') : H.stage); if (R) return R; } const l = tHalf() ? HBX / 4800 * VU() : 0; return { l, t: 0, w: VU() - l, h: H.b.clientHeight * px2uB() }; }, px2uB = () => VU() / (H.b.clientWidth || 1);
+function stFit(o, x, y) { const R = stPage(), S = stS(1 / px2uB(), o), w = o.fd ? S * 1.5 : o.p[2] - o.p[0], h = o.fd ? 0 : o.p[3] - o.p[1]; return [Math.round(Math.max(R.l, Math.min(R.l + R.w - w, x))), Math.round(Math.max(R.t + S, Math.min(R.t + R.h - h, y)))]; } // 留在這一頁裡面
+function stTop(o) { const M = stMates(o), L = iL().filter(q => q !== o && !M.includes(q)); INK.d[tKey()] = [...L, o, ...M]; }
+function stShift(o, M, dx, dy) { [o, ...M].forEach(q => shift(q, dx, dy)); }
+const stApi = {
+  mode(on) { if (!T || !INK) return; if (on) tClr(); T.stk = !!on; T.pan = ''; tPanel(); tFoot(); inkPaint(); },
+  at(x, y) { if (!INK || !T || INK.cur) return null; const r = H.cv.getBoundingClientRect(), k = VU() / r.width, X = (x - r.left) * k; if (tHalf() && X < HBX / 4800 * VU()) return null; return stFind(iL(), X, (y - r.top) * k, 1 / k); },
+  within(d, r, pu, x, y) { if (!d || !d.q || !d.q.some(o => o.k === 'st')) return null; const k = pu / r.width, V = r.height * k; return stFind(d.q, (x - r.left) * k, (y - r.top) * k, 1 / k, o => (o.ah && o.ah.length === 7 ? [o.ah[1] * pu - o.ah[3], o.ah[2] * V - o.ah[4]] : [0, 0])); },
+  begin(uid, part) { const o = stGet(uid); if (!o) return false; tClr(); tPanel(); iPush(); stTop(o); const M = stMates(o); INK.stk = { o, M, size: part === 'size', p: o.p.slice(), P: M.map(q => q.p.slice()), W: M.map(q => q.sw || 18) }; iStale(); return true; },
+  move(dx, dy) { const k = INK && INK.stk; if (!k) return; const u = px2uB(), o = k.o, p = k.p; dx *= u; dy *= u;
+    if (!k.size) { const [x, y] = stFit({ ...o, p }, p[0] + dx, p[1] + dy); stShift(o, k.M, x - o.p[0], y - o.p[1]); }
+    else { const w = p[2] - p[0], h = p[3] - p[1], R = stPage(), f = Math.max(Math.max(320 / w, 180 / h), Math.min(((w + dx) * w + (h + dy) * h) / (w * w + h * h), (R.l + R.w - p[0]) / w, Math.max(0.2, (R.t + R.h - p[1]) / h))), z = (v, i) => Math.round((p[i % 2] + (v - p[i % 2]) * f) * 10) / 10; o.p = p.map(z); k.M.forEach((q, i) => { q.p = k.P[i].map(z); q.sw = Math.max(1.5, Math.round(k.W[i] * f * 10) / 10); }); }
+    iStale(); if (!INK.skr) { const me = INK; me.skr = requestAnimationFrame(() => { me.skr = 0; if (INK === me) inkPaint(); }); } },
+  end() { const k = INK && INK.stk; if (!k) return; INK.stk = null; if (!T.board) [k.o, ...k.M].forEach(q => { q.ah = null; }); iDone(); },
+  act(uid, a, v) { const o = stGet(uid); if (!o) return; tClr(); tPanel(); iPush(); const M = stMates(o);
+    if (a === 'del') INK.d[tKey()] = iL().filter(q => q !== o && !M.includes(q)); else if (a === 'col') { o.c = v; }
+    else if (a === 'fold') { stTop(o); o.obs = M.map(q => { const n = JSON.parse(JSON.stringify(q)); delete n.ah; n.p = n.p.map((w, i) => Math.round((w - o.p[i % 2]) * 10) / 10); return n; }); INK.d[tKey()] = iL().filter(q => !M.includes(q)); o.fd = 1; }
+    else if (a === 'open') { delete o.fd; const [x, y] = stFit(o, o.p[0], o.p[1]); shift(o, x - o.p[0], y - o.p[1]); const B = (o.obs || []).map(n => ({ ...n, p: n.p.map((w, i) => Math.round((w + o.p[i % 2]) * 10) / 10) })); delete o.obs; stTop(o); iL().push(...B); }
+    iDone(); },
+  add(x0, y0, x1, y1) { if (!INK || !T) return; const r = H.cv.getBoundingClientRect(), k = VU() / r.width, a = [Math.min(x0, x1), Math.min(y0, y1), Math.max(x0, x1), Math.max(y0, y1)].map((v, i) => (v - (i % 2 ? r.top : r.left)) * k), big = a[2] - a[0] > 45 * k && a[3] - a[1] > 35 * k, z = T.board ? 1.3 : 1, R = stPage(), w = Math.min(R.w, big ? Math.max(320, a[2] - a[0]) : 900 * z), h = Math.min(R.h * 0.9, big ? Math.max(180, a[3] - a[1]) : 620 * z);
+    const o = { k: 'st', c: 1, uid: 'st' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), p: [0, 0, Math.round(w), Math.round(h)] }, [x, y] = stFit(o, big ? a[0] : a[0] - w / 2, big ? a[1] : a[1]); o.p = [x, y, x + o.p[2], y + o.p[3]]; T.stk = false; iPush(); iL().push(o); iDone(); if (!/^(pen|hi)$/.test(T.tool)) { if (ISET.pm !== 'pen') penPick(0); tTool('pen'); T.pan = ''; tPanel(); } tFoot(); return o.uid; },
+  colors: STC, names: STN
+};
+
+/* ===== 題庫銜接（host） ===== */""")
+r("  off() { if (!INK) return null;", "  st: stApi, off() { if (!INK) return null;")
 open(sys.argv[2], 'w', encoding='utf8').write(s); print('ok', len(s))

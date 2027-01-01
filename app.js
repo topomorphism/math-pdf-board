@@ -124,7 +124,7 @@ async function start(f, want) {
 const B = (t, label, f, a) => h('button', { type: 'button', cls: 'pj-btn', 'aria-label': label, title: label, ...a, on: { click: f } }, t);
 function build() {
   const b = P.b = {}, el = P.el = h('div', { cls: 'pj', tabindex: '-1' });
-  P.pg = h('div', { cls: 'pg pj-fig', 'data-a': 'pg' }); P.slots = []; P.ink = {}; P.content = h('div', { cls: 'pj-content' }, P.pg); P.stage = h('div', { cls: 'pj-stage' }, P.content); P.scroll = h('div', { cls: 'pj-scroll' }, P.stage);
+  P.pg = h('div', { cls: 'pg pj-fig', 'data-a': 'pg' }); P.slots = []; P.ink = {}; P.content = h('div', { cls: 'pj-content' }, P.pg); P.pn = h('span', { cls: 'pn', 'aria-hidden': 'true' }); P.stage = h('div', { cls: 'pj-stage' }, P.content); P.scroll = h('div', { cls: 'pj-scroll' }, P.stage);
   P.tabs = h('div', { cls: 'pj-cls', role: 'group', 'aria-label': '班級' });
   b.fitP = B('整頁', '整頁放進畫面', () => setView('page')); b.fitW = B('滿寬', '頁面和畫面一樣寬', () => setView('width')); b.minus = B('−', '縮小', () => zoom(1 / 1.2)); b.plus = B('＋', '放大', () => zoom(1.2));
   b.one = B('翻頁', '左右翻頁：一次一頁，左右滑動換頁', () => setFlow(false)); b.flow = B('連頁', '上下連頁：所有頁面接在一起，上下捲動', () => setFlow(true));
@@ -134,7 +134,7 @@ function build() {
   P.bar = h('div', { cls: 'pj-bar' }, h('div', { cls: 'pj-g' }, b.prev, b.count, b.next), h('span', { cls: 'pj-exit' })); el.append(P.bar); $('#home').inert = true; document.body.style.overflow = 'hidden'; document.body.append(el);
   P.fs = () => { b.full.hidden = !!document.fullscreenElement || !document.documentElement.requestFullscreen; }; document.addEventListener('fullscreenchange', P.fs); P.fs();
   window.DRAW.mount({ el, bar: P.bar, scroll: P.scroll, stage: P.stage, content: P.content, name: () => `${base(P.f.path)} ${P.pages[P.i] ? lab(P.pages[P.i]) : ''}`, resize: soon, body: () => '', zf: rem => P && P.w ? P.w / (P.pu * rem / 100) : 1, clip });
-  flowOn(); swipe();
+  sticky(); flowOn(); swipe();
   P.ro = new ResizeObserver(soon); P.ro.observe(P.scroll); window.addEventListener('keydown', onKey, true); pinch(); el.addEventListener('pointerdown', e => { if (P.pop && !P.pop.contains(e.target) && !P.popBy.contains(e.target)) { pop(); if (e.target.id === 'ink') { e.preventDefault(); e.stopPropagation(); } } }, true); paintSt(); el.focus();
 }
 function close() {
@@ -195,8 +195,8 @@ async function raster(k, w) { const pg = await P.doc.getPage(orig(k)), [a, b] = 
 async function picture(k, w) { const p = P, o = p.cache.get(k); if (o && o.w >= w * 0.98 && o.w <= w * 2.2) { p.cache.delete(k); p.cache.set(k, o); return o.c; } const c = await raster(k, w); if (P !== p) return c; p.cache.delete(k); p.cache.set(k, { w, c }); while (p.cache.size > 5) p.cache.delete(p.cache.keys().next().value); return c; }
 let job = Promise.resolve();
 function show() {
-  if (P.flow) return paintFlow(); const p = P, k = p.pages[p.i]; if (isBlank(k)) { p.pg.replaceChildren(); ahead(); return; } const o = p.cache.get(k); p.pg.replaceChildren(o ? o.c : h('div', { cls: 'msg' }, '載入中…'));
-  job = job.catch(() => {}).then(async () => { if (P !== p || p.pages[p.i] !== k) return; try { const c = await picture(k, p.w); if (P === p && p.pages[p.i] === k && p.pg.firstChild !== c) p.pg.replaceChildren(c); } catch (e) { if (P === p && p.pages[p.i] === k) p.pg.replaceChildren(h('div', { cls: 'msg' }, '這一頁顯示不出來')); console.error(e); } ahead(); });
+  if (P.flow) return paintFlow(); const p = P, k = p.pages[p.i]; const put = x => p.pg.replaceChildren(...(x ? [p.pn, x] : [p.pn])); if (isBlank(k)) { put(); ahead(); return; } const o = p.cache.get(k); put(o ? o.c : h('div', { cls: 'msg' }, '載入中…'));
+  job = job.catch(() => {}).then(async () => { if (P !== p || p.pages[p.i] !== k) return; try { const c = await picture(k, p.w); if (P === p && p.pages[p.i] === k && p.pg.lastChild !== c) put(c); } catch (e) { if (P === p && p.pages[p.i] === k) put(h('div', { cls: 'msg' }, '這一頁顯示不出來')); console.error(e); } ahead(); });
 }
 function ahead() { const p = P; if (!p) return; [p.i + 1, p.i - 1].forEach(j => { const k = p.pages[j], i = p.i; if (k && !isBlank(k)) job = job.catch(() => {}).then(() => { if (P === p && p.i === i && !p.cache.has(k)) return picture(k, p.w); }).catch(() => {}); }); }
 function sharp() { clearTimeout(P.rt); P.rt = setTimeout(() => { if (P) show(); }, 220); }
@@ -211,16 +211,16 @@ function clipOne(el, r, cr, box) {
 function go(i, stay) {
   if (!P || i < 0 || i >= P.pages.length) return; pop(); if (P.flow) return goFlow(i, stay); P.i = i; const k = P.pages[i]; P.pu = puOf(dim(k)); if (!stay || !P.view) P.view = (P.views || {})[isBlank(k) ? 'b' : 'p'] || null; applySize(); show(); window.DRAW.load(PB.ink.id(P.id, P.cls, k)); if (!stay) P.scroll.scrollTop = P.scroll.scrollLeft = 0; window.DRAW.rezoom(); window.DRAW.relayout(); bar(); PB.libSet({ [`pg|${P.id}|${P.cls}`]: { k, t: Date.now() } }, true);
 }
-function bar() { const b = P.b; b.one.setAttribute('aria-pressed', String(!P.flow)); b.flow.setAttribute('aria-pressed', String(P.flow)); b.prev.textContent = P.flow ? '↑' : '←'; b.next.textContent = P.flow ? '↓' : '→'; const k = P.pages[P.i]; b.count.textContent = `${lab(k)}／${lab(String(P.size.length))}`; b.prev.disabled = !P.i; b.next.disabled = P.i === P.pages.length - 1; }
+function bar() { const b = P.b; b.one.setAttribute('aria-pressed', String(!P.flow)); b.flow.setAttribute('aria-pressed', String(P.flow)); b.prev.textContent = P.flow ? '↑' : '←'; b.next.textContent = P.flow ? '↓' : '→'; const k = P.pages[P.i]; P.pn.textContent = lab(k); P.slots.forEach((e, i) => { const t = lab(P.pages[i] || k); if (e._n && e._n.textContent !== t) e._n.textContent = t; }); b.count.textContent = `${lab(k)}／${lab(String(P.size.length))}`; b.prev.disabled = !P.i; b.next.disabled = P.i === P.pages.length - 1; }
 const settle = async () => { window.DRAW.flush(); await new Promise(r => setTimeout(r, 60)); };
 /* ---------- 上下連頁 ----------
    每一頁一個位置（P.slots），看得到的才畫。畫圖程式一次只管一頁（P.a，也就是 P.pg）：在別頁下筆時馬上換過去，其他頁的筆跡先畫成圖片（.ov）。
    P.i 是畫面中間那一頁，用來顯示頁碼；正在寫的那一頁捲出畫面才換頁，所以復原仍是剛寫的那一頁 */
 const inks = async cls => Object.fromEntries(Object.entries(await PB.ink.all(P.id, cls)).map(([k, v]) => [k, v.d]));
 async function setFlow(on) { if (!P || P.flow === on || P.busy || !P.cls) return; const p = P, k = P.pages[P.i]; await settle(); const A = await inks(P.cls); if (P !== p) return; if (window.DRAW.half || window.DRAW.board) window.DRAW.setBoard(false); window.DRAW.off(); p.ink = A; p.flow = on; PB.kv.set('flow', on ? 'scroll' : 'page'); p.view = null; p.key = ''; if (!on) { drop(p.slots); p.slots = []; p.content.style.removeProperty('--pw'); p.content.classList.remove('fl'); p.pg = h('div', { cls: 'pg pj-fig', 'data-a': 'pg' }); p.content.replaceChildren(p.pg); } go(p.pages.indexOf(k)); }
-function drop(L) { L.forEach(e => { [...e.querySelectorAll('canvas')].forEach(c => { c.width = c.height = 0; }); e.replaceChildren(); e._w = 0; e._ov = null; e._s = null; }); }
+function drop(L) { L.forEach(e => { [...e.querySelectorAll('canvas')].forEach(c => { c.width = c.height = 0; }); e.replaceChildren(...(e._n ? [e._n] : [])); e._w = 0; e._ov = null; e._s = null; }); }
 function laySlots() { // 頁面有變才重排
-  const key = P.pages.join(); if (P.key === key) { P.slots.forEach(noOv); return; } drop(P.slots); P.key = key; P.cache.clear(); P.content.classList.add('fl'); P.slots = P.pages.map(k => { const [w, v] = dim(k), e = h('div', { cls: 'pg pj-fig', 'data-k': k }); e._r = v / w; return e; }); P.content.replaceChildren(...P.slots);
+  const key = P.pages.join(); if (P.key === key) { P.slots.forEach(noOv); return; } drop(P.slots); P.key = key; P.cache.clear(); P.content.classList.add('fl'); P.slots = P.pages.map(k => { const [w, v] = dim(k), e = h('div', { cls: 'pg pj-fig', 'data-k': k }); e._r = v / w; e._n = h('span', { cls: 'pn', 'aria-hidden': 'true' }, lab(k)); e.append(e._n); return e; }); P.content.replaceChildren(...P.slots);
 }
 function noOv(e) { if (!e._ov) return; e._ov.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; }); e._ov.remove(); e._ov = e._s = null; }
 function ov(i) { // 這一頁的筆跡圖片
@@ -250,9 +250,29 @@ function paintFlow() { // 看得到的和上下半個畫面內的才畫，其他
 function later() { if (!P || P.ft) return; P.ft = setTimeout(() => { if (!P) return; P.ft = 0; if (P.flow) paintFlow(); }, 70); }
 function flowOn() {
   const p = P; P.scroll.addEventListener('scroll', () => { if (P !== p || !p.flow || !p.slots.length || p.sr) return; p.sr = requestAnimationFrame(() => { p.sr = 0; if (P !== p || !p.flow) return; const s = p.scroll.getBoundingClientRect(), i = near(s.top + s.height / 2); if (i !== p.i) { p.i = i; bar(); } later(); clearTimeout(p.sd); p.sd = setTimeout(rest, 260); }); }, { passive: true });
-  const rest = () => { if (P !== p || !p.flow) return; seen(); const s = p.scroll.getBoundingClientRect(), r = p.pg.getBoundingClientRect(); if ((r.bottom < s.top || r.top > s.bottom) && !window.DRAW.hold()) turn(p.i); };
+  const rest = () => { if (P !== p || !p.flow) return; seen(); const s = p.scroll.getBoundingClientRect(), r = p.pg.getBoundingClientRect(); if ((r.bottom < s.top || r.top > s.bottom) && !window.DRAW.hold() && !p.sb) turn(p.i); };
   p.el.addEventListener('pointerdown', e => { if (!p.flow || e.target.id !== 'ink' || !e.isPrimary || p.busy) return; const T = window.DRAW._.T; if (!T || (e.pointerType === 'touch' && T.pen && Date.now() - T.pen < 120000) || window.DRAW.hold(e.clientX, e.clientY)) return; turn(near(e.clientY)); }, true); // 在哪一頁下筆，就寫在哪一頁
   p.el.addEventListener('click', e => { if (p.flow && !window.DRAW.board && e.target.closest('[data-t="clr"],[data-t="board"],[data-clip]')) turn(p.i); }, true); // 清除、白板、剪貼：對畫面中間那一頁
+}
+function sticky() { // 貼紙：按「貼紙」再點頁面放一張；橫條移動、右下角改大小、色點換色、－ 收合、× 刪除。畫面在 draw.js 第 12 段畫，這裡處理手指和筆
+  const p = P, D = window.DRAW, area = p.scroll.parentElement, X = D.st; let S = null;
+  const noCp = () => { if (p.cp) { p.cp.remove(); p.cp = null; } }, mode = on => { if (!!p.stk === on) return; p.stk = on; p.el.classList.toggle('stk-on', on); X.mode(on); }; p.stkOff = () => { noCp(); mode(false); };
+  const find = (x, y) => { const a = X.at(x, y); if (a || !p.flow || D.board) return a; for (let i = 0; i < p.slots.length; i++) { if (i === p.a || !p.ink[p.pages[i]]) continue; const r = p.slots[i].getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || y < r.top - 60 || y > r.bottom + 60) continue; const [w, v] = dim(p.pages[i]), t = X.within(p.ink[p.pages[i]], r, puOf([w, v]), x, y); if (t) return { ...t, i }; } return null; };
+  const ready = i => { if (p.flow && i !== undefined && i !== p.a) turn(i); return D.loaded ? null : D._.INK.ready; };
+  const pick = (uid, c, x, y) => { noCp(); p.cp = h('div', { cls: 'stc', role: 'group', 'aria-label': '貼紙顏色' }, X.colors.map((v, i) => { const e = h('button', { type: 'button', 'aria-label': X.names[i], title: X.names[i], 'aria-pressed': String(i === c), on: { click: () => { noCp(); X.act(uid, 'col', i); } } }); e.style.background = v; return e; })); p.el.append(p.cp); const w = p.cp.offsetWidth; p.cp.style.left = Math.max(6, Math.min(innerWidth - w - 6, x - w + 24)) + 'px'; p.cp.style.top = Math.min(innerHeight - p.cp.offsetHeight - 60, y + 22) + 'px'; };
+  p.el.addEventListener('pointerdown', e => {
+    if (p.cp && !p.cp.contains(e.target)) noCp(); if (S) { if (area.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } return; } if (!area.contains(e.target) || e.target.closest('.tvo,.tvd,.tvm,.tvmn,.tvtb,.tvsay,.eqw,.ied,.hp36,.clipSel,button,input,select,textarea') || (e.pointerType === 'mouse' && e.button) || p.busy || !D._.INK) return; const T = D._.T, ink = D._.INK; if (ink.cur || (e.pointerType === 'touch' && (!e.isPrimary || (T.pen && Date.now() - T.pen < 700)))) return;
+    let q; if (p.stk) q = { part: 'new', i: p.flow && !D.board ? near(e.clientY) : undefined }; else { q = find(e.clientX, e.clientY); if (!q || q.part === 'body' || ink.pend || ink.step) return; }
+    e.preventDefault(); e.stopImmediatePropagation(); if (e.pointerType === 'pen') T.pen = Date.now(); const s = S = { ...q, id: e.pointerId, x: e.clientX, y: e.clientY, a: e.clientX, b: e.clientY }; p.sb = 1; try { p.el.setPointerCapture(e.pointerId); } catch (x) {} const w = ready(q.i); s.ok = !w; s.w = Promise.resolve(w).then(() => { s.ok = true; if (S === s) drag(s); });
+  }, true);
+  const drag = s => { if (!s.mv || !s.ok) return; if (s.part === 'new') { s.e = s.e || p.el.appendChild(h('div', { cls: 'stp' })); Object.assign(s.e.style, { left: Math.min(s.x, s.a) + 'px', top: Math.min(s.y, s.b) + 'px', width: Math.abs(s.a - s.x) + 'px', height: Math.abs(s.b - s.y) + 'px' }); return; } if (!s.on) s.on = X.begin(s.uid, s.part); X.move(s.a - s.x, s.b - s.y); };
+  p.el.addEventListener('pointermove', e => { const s = S; if (!s || e.pointerId !== s.id) return; e.stopImmediatePropagation(); s.a = e.clientX; s.b = e.clientY; if (!s.mv && Math.hypot(s.a - s.x, s.b - s.y) < 7) return; s.mv = 1; drag(s); }, true);
+  const up = async e => { const s = S; if (!s || e.pointerId !== s.id || s.end) return; e.stopImmediatePropagation(); s.end = 1; if (!s.ok) await s.w; if (S === s) S = null; p.sb = 0; if (s.e) s.e.remove(); if (P !== p) return; const no = e.type === 'pointercancel';
+    if (s.part === 'new') { if (no) return; p.stk = false; p.el.classList.remove('stk-on'); X.add(s.x, s.y, s.mv ? s.a : s.x, s.mv ? s.b : s.y); return; } if (s.mv) { if (!s.on) drag(s); X.end(); return; } if (no) return;
+    if (s.part === 'col') pick(s.uid, s.c, s.x, s.y); else if (s.part === 'del') { X.act(s.uid, 'del'); toast('已刪除貼紙，按「復原」可以找回來'); } else if (s.part === 'fold') X.act(s.uid, 'fold'); else if (s.part === 'tab') X.act(s.uid, 'open'); };
+  p.el.addEventListener('pointerup', up, true); p.el.addEventListener('pointercancel', up, true);
+  ['touchstart', 'touchmove'].forEach(n => p.el.addEventListener(n, e => { if (!S) return; if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }, { capture: true, passive: false })); // 拖貼紙時頁面不跟著捲
+  p.el.addEventListener('click', e => { if (e.target.closest('[data-stk]')) { const on = !p.stk; if (on && p.flow && !D.board && D._.INK && !D.hold()) turn(p.i); mode(on); if (on) toast('點一下頁面，貼上貼紙；也可以直接拖出大小'); } else if (p.stk && e.target.closest('[data-t],[data-clip],.pj-btn')) mode(false); noCpIf(e); }, true); const noCpIf = e => { if (p.cp && !p.cp.contains(e.target) && e.target.closest('.pj-btn,[data-t]')) noCp(); };
 }
 function swipe() { // 左右翻頁：手指左右滑動換頁（沒有在用手指寫字的時候）
   let S = null; const el = P.scroll.parentElement; el.addEventListener('touchstart', e => { const T = window.DRAW._.T, t = e.touches[0]; S = P && !P.flow && e.touches.length === 1 && t.touchType !== 'stylus' && T && !window.DRAW.board && (T.tool === 'hand' || (T.pen && Date.now() - T.pen < 120000)) && !e.target.closest('.tvo, .tvd, .tvm, .tvmn') && P.scroll.scrollWidth <= P.scroll.clientWidth + 2 ? { x: t.clientX, y: t.clientY, t: Date.now() } : null; }, { passive: true });
@@ -293,7 +313,7 @@ async function list() {
   P.pages.forEach((k, i) => { const t = h('button', { type: 'button', cls: 'th', 'aria-label': `第 ${lab(k)} 頁`, 'aria-current': i === P.i ? 'true' : null, 'data-k': k, on: { click: () => go(i) } }, h('i'), h('span', null, lab(k), A[k] && PB.has(A[k].d) ? h('span', { cls: 'ink' }, ' 有筆跡') : null)); el.append(t); if (!isBlank(k)) io.observe(t); }); pop(el, P.b.count); const c = el.querySelector('[aria-current]'); if (c) c.scrollIntoView({ block: 'center' });
 }
 function onKey(e) {
-  if (!P || document.querySelector('dialog[open]')) return; if (P.pop) { if (e.key === 'Escape') { e.preventDefault(); pop(); } return; } if (P.flow && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'b' && !(e.target.closest && e.target.closest('input,textarea,select'))) turn(P.i); const r = window.DRAW.key(e); if (r === null) return; if (r) { e.preventDefault(); e.stopPropagation(); return; }
+  if (!P || document.querySelector('dialog[open]')) return; if (e.key === 'Escape' && (P.stk || P.cp)) { e.preventDefault(); e.stopPropagation(); P.stkOff(); return; } if (P.pop) { if (e.key === 'Escape') { e.preventDefault(); pop(); } return; } if (P.flow && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'b' && !(e.target.closest && e.target.closest('input,textarea,select'))) turn(P.i); const r = window.DRAW.key(e); if (r === null) return; if (r) { e.preventDefault(); e.stopPropagation(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest('input,textarea,select'))) return; const f = { ArrowLeft: () => go(P.i - 1), PageUp: () => go(P.i - 1), ArrowRight: () => go(P.i + 1), PageDown: () => go(P.i + 1), ArrowUp: () => P.scroll.scrollBy(0, -120), ArrowDown: () => P.scroll.scrollBy(0, 120) }[e.key]; if (f) { e.preventDefault(); f(); }
 }
 /* ---------- 事件 ---------- */
