@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     # 觸控單指寫字
     T('touchStart',[(500,300)]); [ (T('touchMove',[(500+k*10,300)]),p.wait_for_timeout(16)) for k in range(12)]; T('touchEnd',[]); p.wait_for_timeout(500); ck('單指寫字',p.evaluate('DRAW._.INK.d.q.length')==n0+1)
     # 剪貼
-    p.click('text=滿寬'); p.wait_for_timeout(500); p.evaluate('document.querySelector(".pj-scroll").scrollTop=0'); p.wait_for_timeout(300); p.locator('.tvf button').nth(9).click(); p.wait_for_timeout(300); print(p.locator('.tvf button').nth(9).get_attribute('title')); p.screenshot(path='test/out/clip0.png')
+    p.click('text=滿寬'); p.wait_for_timeout(500); p.evaluate('document.querySelector(".pj-scroll").scrollTop=0'); p.wait_for_timeout(300); p.locator('.tvf button').nth(12).click(); p.wait_for_timeout(300); print(p.locator('.tvf button').nth(12).get_attribute('title')); p.screenshot(path='test/out/clip0.png')
     p.mouse.move(60,90); p.mouse.down(); p.mouse.move(700,330,steps=8); p.mouse.up(); p.wait_for_timeout(700); p.screenshot(path='test/out/clip1.png'); print(p.evaluate('DRAW._.INK.d.q.map(o=>[o.k,(o.html||"").length])')); print(p.locator('.tvb button:visible').all_inner_texts()[:12])
     p.click('text=整頁'); p.wait_for_timeout(500); p.screenshot(path='test/out/clip2.png')
     # 工具：用滑鼠在畫圖選單點、停靠選單時筆跡仍貼齊

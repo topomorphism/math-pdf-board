@@ -37,4 +37,13 @@ r("me.loaded = 1; if (INK !== me) return; reflow();", "me.loaded = 1; if (INK !=
 # 6 給外層用
 r("  pinNeed, get loaded()", "  rezoom() { if (!H || !INK) return; iStale(); IGC = new WeakMap(); reflow(1); inkPaint(); ink0(); nibCur(); if (!T.board && (INK.sel || INK.ms)) tPanel(); },\n  flush() { if (INK) { inkSave(); } }, setBoard(on) { if (T && T.board !== on) tBoard(on); }, get half() { return tHalf(); }, get tool() { return T && T.tool; },\n  pinNeed, get loaded()")
 r("由 draw2/build.js 組成 site/draw.js，請勿直接改 site/draw.js", "PDF 畫圖頁：由 build_draw.py 從題庫線上的 draw.js 修補而成，請勿直接改")
+# 7 六支筆排成兩排（2027-01-01 使用者指定）：黑、紅、藍、綠、橙，加黃色螢光筆；點兩下開選項照舊
+r("ISET.pens = PAL.c.D.slice(0, 3).map((c, j) => ({ ...penOf(), sw: (old[j] || ISET).sw, pm: 'pen', pnc: c, pd: 0 }));",
+  "ISET.pens = [...PAL.c.D.slice(0, 5), -1].map((c, j) => ({ ...penOf(), sw: (old[j] || ISET).sw, hsw: (old[5] || ISET).hsw, pm: c < 0 ? 'hi' : 'pen', pnc: Math.max(0, c), hc: 0, pd: 0 }));")
+r("TB.map(([k, n]) => k === 'pen' ? ISET.pens.map((q, j) =>", "TB.map(([k, n]) => k === 'pen' ? '<span class=\"pens\" role=\"group\" aria-label=\"筆的顏色\">' + ISET.pens.map((q, j) =>")
+r("['黑筆', '紅筆', '藍筆'][PAL.c.D.slice(0, 3).indexOf(q.pnc)] || ICN[q.pnc] + '筆'", "['黑筆', '紅筆', '藍筆', '綠筆', '橙筆'][PAL.c.D.slice(0, 5).indexOf(q.pnc)] || ICN[q.pnc] + '筆'")
+r("return b('tool', penIcon(q), /^(pen|hi|las)$/.test(T.tool) && ISET.pk === j, ` data-k=\"pen\" data-pn=\"${j}\" class=\"tic tpi\" title=\"${nm}\" aria-label=\"${nm}\"`); }).join('')",
+  "const c = q.pm === 'hi' ? `rgb(${IHC[q.hc]})` : IC[q.pm === 'las' ? q.lc : q.pnc]; return b('tool', `<i class=\"pk6 ${q.pm}6\" style=\"--pc:${c}\"></i>`, /^(pen|hi|las)$/.test(T.tool) && ISET.pk === j, ` data-k=\"pen\" data-pn=\"${j}\" class=\"pn6\" title=\"${nm}，點兩下改顏色粗細\" aria-label=\"${nm}\"`); }).join('') + '</span>'")
+r("if (on && T.tool === 'hand') { tTool('pen');", "if (on && T.tool === 'hand') { tTool(ISET.pm);")
+r("p: () => toolTap('pen'), h: () => toolTap('hi'),", "p: () => { if (ISET.pm !== 'pen') penPick(0); toolTap('pen'); }, h: () => { const j = ISET.pens.findIndex(q => q.pm === 'hi'); if (ISET.pm !== 'hi' && j >= 0) penPick(j); toolTap('hi'); },")
 open(sys.argv[2], 'w', encoding='utf8').write(s); print('ok', len(s))
