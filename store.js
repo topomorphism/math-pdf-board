@@ -71,7 +71,7 @@ async function libPush() { for (let i = 0; ; i++) { await libPull(); const M = a
   try { const sha = await put('lib.json', new Blob([JSON.stringify(body)]), tree['lib.json'] && tree['lib.json'].sha, '整理資料'); await kv.upd('lib', v => { Object.entries(v || {}).forEach(([k, e]) => { if (M[k] && M[k].t === e.t) delete e.d; }); return v || {}; }); await kv.set('libsha', sha); return; } catch (e) { if ((e.status !== 409 && e.status !== 422) || i > 2) throw e; fresh.delete('lib.json'); await loadTree(); } } }
 
 /* ---------- 同步 ---------- */
-const todo = async () => dirty.size > 0 || ((await kv.get('up')) || []).length > 0 || ((await kv.get('ops')) || []).length > 0 || Object.values(await libAll()).some(e => e.d);
+const todo = async () => dirty.size > 0 || ((await kv.get('up')) || []).length > 0 || ((await kv.get('ops')) || []).length > 0 || Object.values(await libAll()).some(e => e.d) || (C => !!C && C.t !== C.bt)(await kv.get('classes'));
 const poke = () => { if (!conf) return; if (!busy) say('wait'); clearTimeout(timer); timer = setTimeout(flush, 1200); };
 let dirty = new Set(), timer = 0, busy = null, state = { k: 'off' }, wait = null; const subs = new Set();
 const say = (k, m) => { state = { k, m }; subs.forEach(f => f(state)); };
@@ -107,7 +107,7 @@ function flush() {
       for (const u of up) { const b = await pdf.get(u.sha); if (b && !Object.entries(tree).some(([p, f]) => p === u.path && f.sha === u.sha)) await put(u.path, b, tree[u.path] && tree[u.path].sha, '加入 PDF：' + u.path.slice(4)); await kv.upd('up', v => (v || []).filter(x => x.path !== u.path)); dispatchEvent(new Event('pb-files')); }
       const C = await kv.get('classes'); if (C && C.t !== C.bt) { // 兩邊的班級合在一起，刪掉的不要跑回來
         const f = tree['classes.json'], R = f && f.sha !== C.sha ? await json(f.sha) : null, t = C.t; if (R) { const [a, b] = R.t > C.t ? [R, C] : [C, R], gone = [...new Set([...(a.gone || []), ...(b.gone || [])])], L = a.list.slice(); b.list.forEach(x => { if (!L.some(y => y.id === x.id)) L.push(x); }); C.gone = gone; C.list = L.filter(x => !gone.includes(x.id)); }
-        const sh = await put('classes.json', new Blob([JSON.stringify({ t, list: C.list, gone: C.gone || [] })]), f && f.sha, '班級名稱'), D = await kv.get('classes'); await kv.set('classes', D.t === t ? { ...C, bt: t, sha: sh } : { ...D, bt: t, sha: sh }); dispatchEvent(new Event('pb-classes')); }
+        const sh = await put('classes.json', new Blob([JSON.stringify({ t, list: C.list, gone: C.gone || [] })]), f && f.sha, '班級名稱'), mix = D => D.t === t ? { ...C, bt: t, sha: sh } : { ...D, bt: t, sha: sh }; await kv.upd('classes', mix); dispatchEvent(new Event('pb-classes')); }
       if (((await kv.get('ops')) || []).length) { await sendOps(); dispatchEvent(new Event('pb-files')); } await libPush();
       const names = (await kv.get('names')) || {};
       for (const k of [...dirty]) { const [doc, cls] = k.split('|'); if (await push(doc, cls, names[doc])) { dirty.delete(k); await kv.set('dirty', [...dirty]); } }
@@ -117,9 +117,9 @@ function flush() {
 }
 let failed = false;
 async function classes() { return (await kv.get('classes')) || { t: 0, bt: 0, list: [], sha: '' }; }
-async function setClasses(list, gone) { const C = await classes(); C.list = list; C.gone = [...new Set([...(C.gone || []), ...(gone || [])])]; C.t = Date.now(); await kv.set('classes', C); if (conf) { say('wait'); clearTimeout(timer); timer = setTimeout(flush, 1500); } }
-async function refresh(ms) { // 讀線上清單和班級
-  if (!conf) return; try { await loadTree(ms); const f = tree['classes.json'], C = await classes(); if (f && f.sha !== C.sha && C.t === C.bt) { const R = await json(f.sha); if (R.t >= C.t) await kv.set('classes', { ...R, bt: R.t, sha: f.sha }); } await libPull(ms); if ((await todo()) || C.t !== C.bt) flush(); else say('ok'); return true; }
+async function setClasses(list, gone) { await kv.upd('classes', v => { const C = v || { t: 0, bt: 0, list: [], sha: '' }; return { ...C, list, gone: [...new Set([...(C.gone || []), ...(gone || [])])], t: Math.max(Date.now(), C.t + 1) }; }); if (conf) { say('wait'); clearTimeout(timer); timer = setTimeout(flush, 1500); } }
+async function refresh(ms) { // 讀線上清單和班級；讀取途中又新增班級，就保留平板的
+  if (!conf) return; try { await loadTree(ms); const f = tree['classes.json'], C = await classes(); if (f && f.sha !== C.sha && C.t === C.bt) { const R = await json(f.sha); await kv.upd('classes', v => !v || (v.t === v.bt && R.t >= v.t) ? { ...R, bt: R.t, sha: f.sha } : v); } await libPull(ms); if ((await todo()) || C.t !== C.bt) flush(); else say('ok'); return true; }
   catch (e) { const [k, m] = explain(e instanceof ApiError ? e : new ApiError(-1)); say(k, m); return false; }
 }
 async function files() { // 線上的加上還沒上傳的
@@ -137,5 +137,5 @@ async function remove(f) { await kv.upd('up', v => (v || []).filter(u => u.path 
 async function load(f) { let b = await pdf.get(f.sha); if (b) return b; if (!conf) throw new Error('這份 PDF 還沒下載到平板。'); try { b = await blob(f.sha); } catch (e) { throw new Error(e.status === 0 ? '沒有網路，這份 PDF 還沒下載到平板。' : 'PDF 下載失敗，請再試一次。'); } b = new Blob([b], { type: 'application/pdf' }); await pdf.set(f.sha, b).catch(() => {}); return b; }
 const ready = (async () => { conf = (await kv.get('conf')) || null; tree = conf ? (await kv.get('tree')) || null : null; dirty = new Set((await kv.get('dirty')) || []); state = { k: conf ? 'load' : 'off' }; navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); })();
 addEventListener('online', () => { if (conf) refresh(); }); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
-window.PB = { ready, kv, ink, rec, setRec, has, connect, disconnect, refresh, files, add, load, classes, setClasses, mark, flush, pull, inkOf: () => { const o = {}; Object.keys(tree || {}).forEach(k => { const m = /^ink\/([^/]+)\/([^/]+)\.json$/.exec(k); if (m && m[2] !== 'prep') (o[m[1]] = o[m[1]] || []).push(m[2]); }); return o; }, free, clean, moves, remove, libGet, libSet, peek: sha => pdf.get(sha), get conf() { return conf && { repo: conf.repo }; }, get state() { return state; }, on: f => { subs.add(f); f(state); return () => subs.delete(f); }, onConflict: f => { wait = f; }, hasRemote: (d, c) => !!(tree && tree[inkPath(d, c)]) };
+window.PB = { ready, kv, ink, rec, setRec, has, connect, disconnect, refresh, files, add, load, classes, setClasses, mark, flush, pull, inkOf: () => { const o = {}; Object.keys(tree || {}).forEach(k => { const m = /^ink\/([^/]+)\/([^/]+)\.json$/.exec(k); if (m && m[2] !== 'prep') (o[m[1]] = o[m[1]] || []).push(m[2]); }); return o; }, free, clean, moves, remove, libAll, libGet, libSet, peek: sha => pdf.get(sha), get conf() { return conf && { repo: conf.repo }; }, get state() { return state; }, on: f => { subs.add(f); f(state); return () => subs.delete(f); }, onConflict: f => { wait = f; }, hasRemote: (d, c) => !!(tree && tree[inkPath(d, c)]) };
 })();

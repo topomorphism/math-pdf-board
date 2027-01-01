@@ -1,0 +1,15 @@
+exec(open('/home/claude/pdfb/test/t.py',encoding='utf8').read())
+n=lambda p:p.evaluate('(DRAW._.INK.d.q||[]).length')
+def write(p,cls,k=1):
+    p.click(f'.pj-cls >> text={cls}'); p.wait_for_timeout(800); tool(p,'pen'); [pen(p,[(400,300+i*40),(600,330+i*40)]) for i in range(k)]; p.wait_for_timeout(600)
+def cknum(p,c): p.click(f'.pj-cls >> text={c}'); p.wait_for_timeout(800); return n(p)
+with sync_playwright() as pw:
+    b,c=boot(pw); p=page(c); conn(p); p.wait_for_selector('.top'); add(p,['test/a4.pdf']); opn(p,'a4'); tool(p,'pen'); pen(p,[(300,200),(350,210)]); p.wait_for_timeout(600)
+    ncls(p,'301'); ncls(p,'302'); ncls(p,'303'); write(p,'301',2); write(p,'302',1); p.click('text=離開'); p.wait_for_timeout(3000)
+    sv=lambda:(p.click('dialog button[type=submit]'),p.wait_for_timeout(900))
+    p.click('.dots'); p.click('dialog .ck:has-text("303")'); sv(); ck('303 只有備課帶入或沒寫：不誤問',p.locator('dialog').count()==0,p.locator('dialog').count())
+    p.click('.dots'); p.click('dialog .ck:has-text("301")'); p.click('dialog .ck:has-text("302")'); sv(); ck('會問，兩班都列出',p.locator('dialog .ck').count()==2,p.inner_text('dialog')); p.screenshot(path='test/out/drop.png'); p.click('text=清空勾選的'); ck('沒勾不會清',p.locator('dialog').count()==1); p.click('dialog .ck:has-text("301")'); p.click('text=清空勾選的'); p.wait_for_timeout(800); ck('卡片沒有班級','還沒指定' in p.locator('.file .sub').first.inner_text())
+    p.reload(); p.wait_for_selector('.file'); p.wait_for_timeout(1500); ck('重新整理不會跑回來','還沒指定' in p.locator('.file .sub').first.inner_text()); opn(p,'a4'); ck('備課沒動',n(p)==1); ck('302 筆跡留著',cknum(p,'302')==2); ck('301 已清空，重新帶入備課',cknum(p,'301')==1,n(p))
+    write(p,'301',1); p.click('.pj-cls button:last-child'); p.click('dialog .ck:has-text("301")'); sv(); p.wait_for_timeout(500); ck('在 PDF 裡取消也會問，並回到備課',p.locator('dialog .ck').count()==1 and p.inner_text('.pj-cls [aria-pressed=true]')=='備課'); p.click('text=全部留著'); p.wait_for_timeout(400); ck('留著',cknum(p,'301')==2); p.click('text=離開'); p.wait_for_timeout(500)
+    p.click('.nv:has-text("301")'); p.click('text=挑選講義'); p.click('dialog .ck'); sv(); ck('挑選講義取消也會問',p.locator('text=筆跡要清空嗎').count()==1); p.click('dialog .ck'); p.click('text=清空勾選的'); p.wait_for_timeout(4000); ck('線上也清空',p.inner_text('.st')=='已存到線上' and any(k.startswith('ink/') and 'prep' not in k and not any(v['d'] and any(v['d'].values()) for v in json.loads(G[k])['pages'].values()) for k in G)); b.close()
+print(ERR[:3],sum(R),'/',len(R))

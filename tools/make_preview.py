@@ -7,7 +7,7 @@ for d,_,F in os.walk('preview'):
         if f.startswith('LICENSE'): os.rename(f'{d}/{f}',f'{d}/{f}.txt')
 p='preview/index.html'; s=open(p,encoding='utf8').read()
 s=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n','',s).replace('<link rel="manifest" href="manifest.webmanifest">','')
-s=s.replace('<title>PDF 畫圖頁</title>','<title>PDF 畫圖頁（試用）</title>\n<meta name="claude:search" content="PDF 畫圖頁的試用版：打開 PDF，在上面手寫和畫數學圖形，可以翻頁、放大、用半邊白板、插入空白頁，並替每個班級各存一份筆跡。白底藍色的上課工具畫面。又稱 PDF 手寫、PDF 註記、PDF annotator。">')
+s=s.replace('<title>數學講堂</title>','<title>數學講堂（試用）</title>\n<meta name="claude:search" content="數學講堂的試用版：打開 PDF，在上面手寫和畫數學圖形，可以翻頁、放大、用半邊白板、插入空白頁，並替每個班級各存一份筆跡。白底藍色的上課工具畫面。又稱 PDF 手寫、PDF 註記、PDF annotator。">')
 s=s.replace('<script src="store.js">','<script src="preview.js"></script>\n<script src="store.js">')
 open(p,'w',encoding='utf8').write(s)
 p='preview/app.js'; s=open(p,encoding='utf8').read()
