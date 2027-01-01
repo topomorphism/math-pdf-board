@@ -526,7 +526,7 @@ const TBERA = tpS('<g transform="translate(-1.300 -2.200) scale(.9)"><path d="M9
 const PENF = ['pm', 'pnc', 'sw', 'pd', 'hc', 'hsw', 'lc'], penOf = () => Object.fromEntries(PENF.map(k => [k, ISET[k]]));
 function penKeep() { if (ISET.pens) ISET.pens[ISET.pk] = penOf(); }
 const nearW = (A, v) => A.reduce((m, q) => (Math.abs(q - v) < Math.abs(m - v) ? q : m), A[0]);
-function penReset() { if (!ISET.w5) { ISET.w5 = 1; ISET.sw = PWN[4]; ISET.hsw = ISET.ersw = HWN[4]; (ISET.pens || []).forEach(q => { q.sw = PWN[4]; q.hsw = HWN[4]; }); } const old = ISET.pens || []; ISET.ersw = nearW(HWN, ISET.ersw); ISET.pens = [...PAL.c.D.slice(0, 5), -1].map((c, j) => ({ ...penOf(), sw: nearW(PWN, (old[j] || ISET).sw), hsw: nearW(HWN, (old[5] || ISET).hsw), pm: c < 0 ? 'hi' : 'pen', pnc: Math.max(0, c), hc: 0, pd: 0 })); ISET.pk = 0; Object.assign(ISET, ISET.pens[0]); isetSave(); }
+function penReset() { if (!ISET.w5) { ISET.w5 = 1; ISET.sw = PWN[4]; ISET.hsw = ISET.ersw = HWN[4]; (ISET.pens || []).forEach(q => { q.sw = PWN[4]; q.hsw = HWN[4]; }); } if (!ISET.h3) { ISET.h3 = 1; ISET.hsw = HWN[2]; (ISET.pens || []).forEach(q => { q.hsw = HWN[2]; }); } const old = ISET.pens || []; ISET.ersw = nearW(HWN, ISET.ersw); ISET.pens = [...PAL.c.D.slice(0, 5), -1].map((c, j) => ({ ...penOf(), sw: nearW(PWN, (old[j] || ISET).sw), hsw: nearW(HWN, (old[5] || ISET).hsw), pm: c < 0 ? 'hi' : 'pen', pnc: Math.max(0, c), hc: 0, pd: 0 })); ISET.pk = 0; Object.assign(ISET, ISET.pens[0]); isetSave(); }
 function penPick(j) { if (j === ISET.pk) return; penKeep(); ISET.pk = j; Object.assign(ISET, ISET.pens[j]); isetSave(); if (H) H.tap = null; }
 function penIcon(q) { const o = penOf(); Object.assign(ISET, q); try { return tbPen(); } finally { Object.assign(ISET, o); } }
 function tFoot() {
@@ -5742,6 +5742,8 @@ PAL.hc.D = [0, 1, 2, 3, 4, 5]; PAL.hc.M = [6, 8, 9, 10, 11, 12, 13, 14, 15, 17, 
 PAL.lc.D = [30, c8('#ff8c00', '亮橘色'), 21, 31, c8('#00ced1', '亮青色'), 32]; PAL.lc.M = [2, 4, 29, 3, 7, 1, 5, 6, 8, 0, 20, 23];
 { const A = PAL.c.D; ICA.splice(0, 5, A[2], A[1], A[3], A[4], A[5]); } /* 函數和新圖形輪流用：藍、紅、綠、橘、紫 */
 if (ISET.sig8 !== 2) { const old = ISET.sig8 === 1, keep = (v, D) => (old && D.includes(v) ? v : D[0]); ISET.sig8 = 2; ['c', 'hc', 'lc'].forEach(q => { ISET[PAL[q].k] = PAL[q].D.slice(); ISET[PAL[q].k + 'M'] = PAL[q].M.slice(); }); ISET.c = keep(ISET.c, PAL.c.D); ISET.pnc = keep(ISET.pnc, PAL.c.D); ISET.hc = keep(ISET.hc, PAL.hc.D); ISET.lc = keep(ISET.lc, PAL.lc.D); if (!ISET.v8) { ISET.v8 = 1; ISET.ersw = HWN[9]; ISET.erm = 0; } isetSave(); }
+{ const V = PAL.c.D[5], Y = IC.indexOf('#ffd60a'), sw = A => A.map(i => (i === V ? Y : i === Y ? V : i));
+PAL.pnc = { ...PAL.c, k: 'npal', D: sw(PAL.c.D), M: sw(PAL.c.M) }; if (!ISET.npal) { ISET.npal = sw(ISET.pal); ISET.npalM = sw(ISET.palM || PAL.c.M); isetSave(); } }
 /* 畫圖選單的分類：依內容八類（0＝分隔） */
 ITAB.splice(0, ITAB.length, ...[['點線向量', 'pt seg line ray vec 0 va vs vp 0 pon int eq'], ['平面圖形', 'tri par4 poly reg star gear 0 circ sect'], ['幾何作圖', 'mid dv pbis perp para abis tang 0 an rgt'], ['變換測量', 'tr ro mi ps sc 0 mL mA mS mV mK'], ['方程函數', 'nl fn cf tan area 0 uc pbl ell hyp'], ['空間坐標', 'sp xpr pln pl2 pl3 con earth'], ['立體圖形', 'tet cube oct dod ico ppd prm pyd ext 0 cyl cone sph'], ['統計機率', 'tree venn norm 0 bar hist pie lnc rgl']].map(([n, s]) => [n, s.split(' ').map(k => (k === '0' ? 0 : k))]));
 if (/^(ax|ineq)$/.test(ISET.sh)) ISET.sh = 'fn'; ISET.tb = Math.max(0, ITAB.findIndex(t => t[1].includes(ISET.sh)));

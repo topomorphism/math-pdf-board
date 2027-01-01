@@ -60,7 +60,7 @@ r("stroke(l.p, S, l, o.k === 'p' || hi || l.sm);", "stroke(l.p, S, l, (o.k === '
 r("let S = [eraFlat(o.p)], hit = false;", "let S = [o.kz ? o.p : eraFlat(o.p)], hit = false;")
 # 9 粗細（2027-01-01 使用者指定）：筆、螢光筆、橡皮擦的第 10 級＝原本的第 6 級，中間重分 10 級；原本 1～6 級的粗細都還在。圖形的線（SWN）不變
 r("HWN = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300], PSN", "HWN = [30, 45, 60, 75, 90, 105, 120, 135, 150, 180], PWN = [4, 6.5, 9, 11, 13, 15.5, 18, 21.5, 25, 32], PSN")
-r("function penReset() { const old = ISET.pens || [];", "const nearW = (A, v) => A.reduce((m, q) => (Math.abs(q - v) < Math.abs(m - v) ? q : m), A[0]);\nfunction penReset() { if (!ISET.w5) { ISET.w5 = 1; ISET.sw = PWN[4]; ISET.hsw = ISET.ersw = HWN[4]; (ISET.pens || []).forEach(q => { q.sw = PWN[4]; q.hsw = HWN[4]; }); } const old = ISET.pens || []; ISET.ersw = nearW(HWN, ISET.ersw);") # w5：預設都是第 5 級，每台裝置只改一次，之後記住使用者調的
+r("function penReset() { const old = ISET.pens || [];", "const nearW = (A, v) => A.reduce((m, q) => (Math.abs(q - v) < Math.abs(m - v) ? q : m), A[0]);\nfunction penReset() { if (!ISET.w5) { ISET.w5 = 1; ISET.sw = PWN[4]; ISET.hsw = ISET.ersw = HWN[4]; (ISET.pens || []).forEach(q => { q.sw = PWN[4]; q.hsw = HWN[4]; }); } if (!ISET.h3) { ISET.h3 = 1; ISET.hsw = HWN[2]; (ISET.pens || []).forEach(q => { q.hsw = HWN[2]; }); } const old = ISET.pens || []; ISET.ersw = nearW(HWN, ISET.ersw);") # w5：預設都是第 5 級，每台裝置只改一次，之後記住使用者調的
 r("sw: (old[j] || ISET).sw, hsw: (old[5] || ISET).hsw,", "sw: nearW(PWN, (old[j] || ISET).sw), hsw: nearW(HWN, (old[5] || ISET).hsw),")
 r("lv(h ? HWN : SWN, h ? ISET.hsw : ISET.sw)", "lv(h ? HWN : PWN, h ? ISET.hsw : ISET.sw)")
 r("const RGA = { sw: SWN,", "const RGA = { sw: PWN,")
@@ -72,4 +72,8 @@ r("lvOf(o.k === 'h' ? HWN : SWN, o.sw || ", "lvOf(o.k === 'h' ? HWN : o.k === 'p
 r("lvTo(o.k === 'h' ? HWN : SWN, v)", "lvTo(o.k === 'h' ? HWN : o.k === 'p' ? PWN : SWN, v)")
 r("const isetSave = () => store.set(", "const isetSave = () => { penKeep(); return store.set(") # 調完粗細馬上離開，也要記到那一支筆
 r("store.set('pb-draw-set', ISET);", "store.set('pb-draw-set', ISET); };")
+# 10 筆的調色盤和畫圖分開，第 6 色預設黃色（2027-01-02 使用者指定；畫圖維持藍紫色，兩色對調位置）
+r("/* 畫圖選單的分類：依內容八類（0＝分隔） */", """{ const V = PAL.c.D[5], Y = IC.indexOf('#ffd60a'), sw = A => A.map(i => (i === V ? Y : i === Y ? V : i));
+PAL.pnc = { ...PAL.c, k: 'npal', D: sw(PAL.c.D), M: sw(PAL.c.M) }; if (!ISET.npal) { ISET.npal = sw(ISET.pal); ISET.npalM = sw(ISET.palM || PAL.c.M); isetSave(); } }
+/* 畫圖選單的分類：依內容八類（0＝分隔） */""")
 open(sys.argv[2], 'w', encoding='utf8').write(s); print('ok', len(s))

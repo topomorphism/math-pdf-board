@@ -104,3 +104,9 @@ html #tv.qb.qb .tvf.tvf .pens button.pn6{min-width:0;min-height:0;width:48px;hei
 html #tv.qb.qb .tvf.tvf .pens button.pn6[aria-pressed=true]{background:#fff;border:3px solid var(--blue);box-shadow:0 0 0 1px var(--blue)}
 .pk6{display:block;width:14px;height:14px;border-radius:50%;background:var(--pc)}.pk6.hi6{width:30px;height:11px;border-radius:2px;box-shadow:inset 0 0 0 1px #0002}.pk6.las6{width:10px;height:10px;box-shadow:0 0 0 2px #fff,0 0 0 3.5px var(--pc)}
 html #tv.qb.qb .tvf.tvf .pens button.pn6 i.pk6{margin:0;padding:0;border:0;flex:none;box-sizing:border-box}html #tv.qb.qb .tvf.tvf .pens button.pn6{display:grid;place-items:center;gap:0}html #tv.qb.qb .tvf.tvf .pens button.pn6::before,html #tv.qb.qb .tvf.tvf .pens button.pn6::after{content:none}
+/* 標題縮小、縮圖大中小 */
+.mh h2{font-size:22px}.mh{padding-bottom:10px;margin-bottom:14px}.nv{font-size:15px;min-height:44px}.cont b{font-size:18px}.file b{font-size:15px}.ls .file b{font-size:16px}
+.vw{display:flex;align-items:center;gap:8px}.vl{color:var(--sub);font-size:14px;font-weight:700}
+.files.cl{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}.files.cm{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px 12px}.files.cs{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.cm .file b,.cs .file b{padding:0 10px}.cm .file .sub,.cs .file .sub{padding:0 10px;font-size:13px}.cs .file b{font-size:13px;padding:0 7px}.cs .file .sub{font-size:12px;padding:0 7px}
+.cm .dots,.cs .dots{top:4px;bottom:auto;width:40px;height:40px;background:#fffffff0;border:1px solid var(--line);color:var(--ink)}

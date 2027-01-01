@@ -1,5 +1,5 @@
 /* 沒有網路也打得開：網頁程式先用線上最新的，連不上才用存在平板的 */
-const V = 'pb-v8', CORE = ['./', 'index.html', 'app.css', 'app.js', 'store.js', 'draw.js', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'manifest.webmanifest', 'icons/icon.svg'];
+const V = 'pb-v9', CORE = ['./', 'index.html', 'app.css', 'app.js', 'store.js', 'draw.js', 'vendor/pdfjs/pdf.min.mjs', 'vendor/pdfjs/pdf.worker.min.mjs', 'manifest.webmanifest', 'icons/icon.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(L => Promise.all(L.filter(k => k.startsWith('pb-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
