@@ -18,7 +18,7 @@ r("if (!PB.conf) { if (!document","if (false) { if (!document"); r("  if (!PB.co
 r("const setup = () => !PB.conf ? form() : dlg(","const setup = () => toast('試用版不能連到 GitHub，內容只存在這台裝置') || dlg0(")
 r("const form = page =>","const dlg0 = () => {}; const form = page =>")
 r("if (!PB.conf || PB.state.k === 'bad') return setup();","return setup();")
-r("h('main', { cls: 'wrap' }, ","h('main', { cls: 'wrap' }, h('div', { cls: 'note' }, h('span', null, '這是試用版。PDF 和筆跡只存在這台裝置，不會上傳，也不會帶到正式版。'), btn('加入範例 PDF', async () => { await PB.add(await window.samplePdf(), '範例'); home(); })),\n      ")
+r("h('main', null, ","h('main', null, h('div', { cls: 'note' }, h('span', null, '這是試用版。PDF 和筆跡只存在這台裝置，不會上傳，也不會帶到正式版。'), btn('加入範例 PDF', async () => { await PB.add(await window.samplePdf(), mkPath('115-1', '範例')); await PB.kv.set('view', { term: '115-1', v: 'd:範例' }); home(); })),\n      ")
 r("if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});\n","")
 open(p,'w',encoding='utf8').write(s)
 open('preview/preview.js','w',encoding='utf8').write(r'''/* 試用版：現場做一份範例 PDF（每頁是一張圖） */

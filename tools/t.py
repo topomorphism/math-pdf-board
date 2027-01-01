@@ -7,7 +7,7 @@ class S(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a,**k): super().__init__(*a,directory='site',**k)
     def log_message(s,*a): pass
 srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),S); threading.Thread(target=srv.serve_forever,daemon=True).start(); U=f'http://localhost:{srv.server_port}/'
-G={}; LOG=[]; NET={'on':True}
+G={}; SN={}; CM={}; LOG=[]; NET={'on':True}
 bs=lambda b: hashlib.sha1(b'blob %d\0'%len(b)+b).hexdigest()
 def gh(route):
     r=route.request; p=r.url.replace('https://api.github.com',''); cors={'access-control-allow-origin':'*','access-control-allow-headers':'*,authorization,x-github-api-version,content-type','access-control-allow-methods':'*'}
@@ -15,8 +15,24 @@ def gh(route):
     if r.method=='OPTIONS': return route.fulfill(status=204,headers=cors)
     J=lambda o,st=200: route.fulfill(status=st,headers={**cors,'content-type':'application/json'},body=json.dumps(o))
     if r.headers.get('authorization')!='Bearer testkey': return J({'message':'Bad credentials'},401)
-    if p=='/repos/me/data': return J({'full_name':'me/data','private':True,'permissions':{'push':True}})
+    if p=='/repos/me/data': return J({'full_name':'me/data','private':True,'permissions':{'push':True},'default_branch':'main'})
     if p=='/repos/me/pub': return J({'full_name':'me/pub','private':False,'permissions':{'push':True}})
+    snap=lambda d:hashlib.sha1(json.dumps({k:bs(v) for k,v in sorted(d.items())}).encode()).hexdigest()
+    if p.endswith('/git/ref/heads/main'): h=snap(G); SN[h]=dict(G); return J({'object':{'sha':h}})
+    if '/git/commits/' in p and r.method=='GET': return J({'tree':{'sha':p.split('/')[-1]}})
+    if p.endswith('/git/trees') and r.method=='POST':
+        d=json.loads(r.post_data); N=dict(SN[d['base_tree']]); B={bs(v):v for v in N.values()}
+        for e in d['tree']:
+            if e['sha'] is None:
+                if e['path'] not in N: return J({'message':'bad path'},422)
+                del N[e['path']]
+            else: N[e['path']]=B[e['sha']]
+        h=snap(N); SN[h]=N; return J({'sha':h},201)
+    if p.endswith('/git/commits') and r.method=='POST': d=json.loads(r.post_data); CM[d['tree']]=d['parents'][0]; return J({'sha':d['tree']},201)
+    if p.endswith('/git/refs/heads/main') and r.method=='PATCH':
+        h=json.loads(r.post_data)['sha']
+        if CM[h]!=snap(G): return J({'message':'not fast forward'},422)
+        G.clear(); G.update(SN[h]); LOG.append('move'); return J({})
     if '/git/trees/' in p: return J({'tree':[{'path':k,'type':'blob','sha':bs(v),'size':len(v)} for k,v in G.items()]}) if G else J({'message':'Git Repository is empty.'},409)
     if '/git/blobs/' in p:
         for v in G.values():
@@ -37,7 +53,12 @@ def page(c):
     p=c.new_page(); p.on('pageerror',lambda e:(ERR.append(str(e)),print('PAGEERROR',e))); p.on('console',lambda m:(ERR.append(m.text),print('CON',m.text[:300])) if m.type=='error' and 'ERR_FAILED' not in m.text and '409' not in m.text and '401' not in m.text and '422' not in m.text else None); p.goto(U); p.wait_for_selector('.top, .lock'); return p
 def conn(p,key='testkey',repo='me/data'): p.fill('[name=repo]',repo); p.fill('[name=key]',key); p.click('form button[type=submit]'); p.wait_for_timeout(700)
 def add(p,files,folder=''):
-    p.click('.top button:has-text("加入 PDF")'); p.set_input_files('dialog input[type=file]',files); p.fill('dialog input[list]',folder); p.click('dialog button[type=submit]'); p.wait_for_selector('dialog',state='detached')
+    p.click('.top button:has-text("加入 PDF")'); p.set_input_files('dialog input[type=file]',files)
+    if folder:
+        if p.locator(f'dialog select[name=dir] option[value="/{folder}"]').count(): p.select_option('dialog select[name=dir]','/'+folder)
+        else: p.select_option('dialog select[name=dir]','+'); p.fill('dialog [aria-label="新資料夾的名稱"]',folder)
+    p.click('dialog button[type=submit]'); p.wait_for_selector('dialog',state='detached')
+def ncls(p,n): p.click('.pj-cls button:last-child'); p.fill('dialog [name=newcls]',n); p.click('dialog button[type=submit]'); p.wait_for_selector('dialog',state='detached'); p.wait_for_timeout(300)
 def opn(p,n): p.click(f'.file:has-text("{n}") >> nth=0'); p.wait_for_selector('.pj .pg canvas',timeout=40000); p.wait_for_timeout(500)
 def pen(p,pts):
     p.mouse.move(*pts[0]); p.mouse.down(); [p.mouse.move(*q,steps=4) for q in pts[1:]]; p.mouse.up(); p.wait_for_timeout(120)
