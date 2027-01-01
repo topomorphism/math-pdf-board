@@ -46,4 +46,30 @@ r("return b('tool', penIcon(q), /^(pen|hi|las)$/.test(T.tool) && ISET.pk === j, 
   "const c = q.pm === 'hi' ? `rgb(${IHC[q.hc]})` : IC[q.pm === 'las' ? q.lc : q.pnc]; return b('tool', `<i class=\"pk6 ${q.pm}6\" style=\"--pc:${c}\"></i>`, /^(pen|hi|las)$/.test(T.tool) && ISET.pk === j, ` data-k=\"pen\" data-pn=\"${j}\" class=\"pn6\" title=\"${nm}，點兩下改顏色粗細\" aria-label=\"${nm}\"`); }).join('') + '</span>'")
 r("if (on && T.tool === 'hand') { tTool('pen');", "if (on && T.tool === 'hand') { tTool(ISET.pm);")
 r("p: () => toolTap('pen'), h: () => toolTap('hi'),", "p: () => { if (ISET.pm !== 'pen') penPick(0); toolTap('pen'); }, h: () => { const j = ISET.pens.findIndex(q => q.pm === 'hi'); if (ISET.pm !== 'hi' && j >= 0) penPick(j); toolTap('hi'); },")
+# 8 畫完停住變整齊後，仍是一般筆跡（2027-01-01 使用者指定）：沒有頂點、橡皮擦擦得掉
+r("/* ---------- 開啟、存檔、指標事件 ---------- */", """function tidP(o) { // 整齊的圖 → 筆跡。轉角重複一次、旁邊補點，畫的時候和擦過以後都保持尖角
+  const l = (iGeo(o).l || []).find(q => !q.hd && q.p.length >= 4); if (!l) return null; const S = l.p, O = [], n = S.length / 2, r1 = v => Math.round(v * 10) / 10, add = (x, y) => O.push(r1(x), r1(y)), cn = !/^(circ|ell|cv)$/.test(o.k);
+  for (let i = 0; i < n; i++) { const x = S[2 * i], y = S[2 * i + 1]; add(x, y); if (cn && i && i < n - 1) add(x, y); if (i === n - 1) break; const u = S[2 * i + 2] - x, v = S[2 * i + 3] - y, d = Math.hypot(u, v); if (cn && d > 12) add(x + u * 3 / d, y + v * 3 / d); const m = Math.floor(d / 40); for (let j = 1; j < m; j++) add(x + u * j / m, y + v * j / m); if (cn && d > 12) add(x + u * (d - 3) / d, y + v * (d - 3) / d); }
+  const b = { k: 'p', c: o.c, w: 1, sw: o.sw, p: O }; if (o.d) b.d = o.d; if (cn) b.kz = 1; return b;
+}
+
+/* ---------- 開啟、存檔、指標事件 ---------- */""")
+r("if (INK.cur && INK.cur.o) iDraw(g, INK.cur.o);", "if (INK.cur && INK.cur.o) iDraw(g, (INK.cur.raw && tidP(INK.cur.o)) || INK.cur.o);")
+r("iPush(); iL().pop(); iBind(k.o); iL().push(k.o); iDone(); return; }", "iPush(); iL().pop(); iL().push(tidP(k.o) || k.raw); iDone(); return; }")
+r("stroke(l.p, S, l, o.k === 'p' || hi || l.sm);", "stroke(l.p, S, l, (o.k === 'p' && !o.kz) || hi || l.sm);")
+r("let S = [eraFlat(o.p)], hit = false;", "let S = [o.kz ? o.p : eraFlat(o.p)], hit = false;")
+# 9 粗細（2027-01-01 使用者指定）：筆、螢光筆、橡皮擦的第 10 級＝原本的第 6 級，中間重分 10 級；原本 1～6 級的粗細都還在。圖形的線（SWN）不變
+r("HWN = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300], PSN", "HWN = [30, 45, 60, 75, 90, 105, 120, 135, 150, 180], PWN = [4, 6.5, 9, 11, 13, 15.5, 18, 21.5, 25, 32], PSN")
+r("function penReset() { const old = ISET.pens || [];", "const nearW = (A, v) => A.reduce((m, q) => (Math.abs(q - v) < Math.abs(m - v) ? q : m), A[0]);\nfunction penReset() { if (!ISET.w5) { ISET.w5 = 1; ISET.sw = PWN[4]; ISET.hsw = ISET.ersw = HWN[4]; (ISET.pens || []).forEach(q => { q.sw = PWN[4]; q.hsw = HWN[4]; }); } const old = ISET.pens || []; ISET.ersw = nearW(HWN, ISET.ersw);") # w5：預設都是第 5 級，每台裝置只改一次，之後記住使用者調的
+r("sw: (old[j] || ISET).sw, hsw: (old[5] || ISET).hsw,", "sw: nearW(PWN, (old[j] || ISET).sw), hsw: nearW(HWN, (old[5] || ISET).hsw),")
+r("lv(h ? HWN : SWN, h ? ISET.hsw : ISET.sw)", "lv(h ? HWN : PWN, h ? ISET.hsw : ISET.sw)")
+r("const RGA = { sw: SWN,", "const RGA = { sw: PWN,")
+r("(k === 'sw' || k === 'hsw'), A = RGA[k], b =", "(k === 'sw' || k === 'hsw'), A = on && k === 'sw' && o.k !== 'p' ? SWN : RGA[k], b =")
+r("hc: 0, hsw: 135,", "hc: 0, hsw: 150,")
+r("ISET.ersw = HWN[5];", "ISET.ersw = HWN[9];")
+r("lvOf(o.k === 'h' ? HWN : SWN, sw)", "lvOf(o.k === 'h' ? HWN : o.k === 'p' ? PWN : SWN, sw)")
+r("lvOf(o.k === 'h' ? HWN : SWN, o.sw || ", "lvOf(o.k === 'h' ? HWN : o.k === 'p' ? PWN : SWN, o.sw || ")
+r("lvTo(o.k === 'h' ? HWN : SWN, v)", "lvTo(o.k === 'h' ? HWN : o.k === 'p' ? PWN : SWN, v)")
+r("const isetSave = () => store.set(", "const isetSave = () => { penKeep(); return store.set(") # 調完粗細馬上離開，也要記到那一支筆
+r("store.set('pb-draw-set', ISET);", "store.set('pb-draw-set', ISET); };")
 open(sys.argv[2], 'w', encoding='utf8').write(s); print('ok', len(s))
