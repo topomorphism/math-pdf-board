@@ -110,3 +110,18 @@ html #tv.qb.qb .tvf.tvf .pens button.pn6 i.pk6{margin:0;padding:0;border:0;flex:
 .files.cl{grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}.files.cm{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px 12px}.files.cs{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
 .cm .file b,.cs .file b{padding:0 10px}.cm .file .sub,.cs .file .sub{padding:0 10px;font-size:13px}.cs .file b{font-size:13px;padding:0 7px}.cs .file .sub{font-size:12px;padding:0 7px}
 .cm .dots,.cs .dots{top:4px;bottom:auto;width:40px;height:40px;background:#fffffff0;border:1px solid var(--line);color:var(--ink)}
+/* 上下連頁 */
+.pj-content.fl{display:grid;gap:10px;justify-items:center}.fl .pg{width:var(--pw)}.pg .ov{position:absolute;inset:0;pointer-events:none;z-index:2}.pg .ov canvas{inset:auto}
+.pj-sg{gap:0}.pj-sg .pj-btn:first-child{border-radius:5px 0 0 5px}.pj-sg .pj-btn:last-child{border-radius:0 5px 5px 0;margin-left:-1.5px}
+/* 方框縮小一點、上課畫面上下兩條變窄 */
+.btn{min-height:38px;padding:5px 13px;font-size:15px}.lk{min-height:36px;padding:3px 8px}.nv{min-height:38px;padding-block:4px}.sh{min-height:36px}.sw button{min-height:36px;padding:3px 12px;font-size:15px}.note{padding:7px 12px}
+.top .wrap{min-height:58px}.top h1{font-size:23px}.terms button,.terms button:last-child{min-height:58px;font-size:16px;padding:3px 13px;border-width:3px 0}.side{min-height:calc(100dvh - 58px);padding-block:14px}main{padding-top:14px}.st{min-height:32px;padding:4px 9px}
+.cont{padding:9px 14px;margin-bottom:14px}.ls .file{min-height:50px;padding-block:5px}.empty{padding:20px 16px}
+dialog{padding:18px}dialog input,dialog select,.lock input,.pnset input{min-height:40px;padding:5px 10px}dialog .ck{min-height:38px;padding:4px 11px 4px 8px}
+.pj-top{padding:3px 6px;gap:4px 8px}.pj-cls{padding:2px}.pj-btn{min-height:36px;min-width:38px;padding:2px 9px;font-size:14px}.pj-cls .pj-btn[aria-pressed=true]{font-size:17px;padding-inline:16px}.pj-name{font-size:16px}
+.pj-bar{padding:2px 6px calc(2px + env(safe-area-inset-bottom))}.pj-ar{font-size:21px;min-width:46px}.pj-count{min-width:76px}.pj-menu,.pj-list{padding:8px}.pj-menu{top:48px}.pj-list{bottom:54px}.toast{top:52px}
+html #tv.qb.qb .tvf.tvf{padding:2px;gap:10px}html #tv.qb.qb .tvf.tvf button{min-width:38px;min-height:38px;padding:2px 9px;font-size:14px}html #tv.qb.qb .tvf.tvf button.tic{padding:2px 7px}html #tv.qb.qb .tvf.tvf button svg{width:22px;height:22px}html #tv.qb.qb .tvf.tvf button.tpi svg{width:27px;height:27px}
+html #tv.qb.qb .tvf.tvf .pens{grid-template-columns:repeat(3,46px);grid-auto-rows:21px}html #tv.qb.qb .tvf.tvf .pens button.pn6{width:46px;height:21px;min-width:0;min-height:0;padding:0}
+@media(max-width:800px){.top .wrap{padding-block:5px}.terms button,.terms button:last-child{min-height:42px;border-top:0}.side{min-height:0;padding-block:5px 8px}}
+@media(min-width:1700px){.side{min-height:calc(77dvh - 58px)}}
+html,body{overscroll-behavior-x:none}

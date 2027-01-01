@@ -873,7 +873,7 @@ function tidP(o) { // 整齊的圖 → 筆跡。轉角重複一次、旁邊補�
 /* ---------- 開啟、存檔、指標事件 ---------- */
 const iOld = L => (Array.isArray(L) ? L.map(o => (Array.isArray(o) ? (o[0] === 9 ? { k: 'h', w: 1, p: o.slice(1) } : { k: 'p', c: o[0], w: 1, p: o.slice(1) }) : o)).filter(o => o && Array.isArray(o.p)).map(iUniq()) : []), iUniq = () => { const S = new Set(); return o => { ['uid', 'id'].forEach(k => { if (o[k] === undefined) return; if (S.has(k + o[k])) o[k] = iId(); S.add(k + o[k]); }); return o; }; }; // 舊筆跡可能有重複的編號
 function inkOpen(tid, d) {
-  const I = { id: tid, d: {}, u: {}, r: {}, las: [], cur: null, sel: null, pend: null, snap: null, t: 0 }, c = $('ink'); if (d && typeof d === 'object' && !Array.isArray(d)) Object.keys(d).forEach(k => { I.d[k] = iOld(d[k]); });
+  const I = { id: tid, d: {}, u: {}, r: {}, las: [], cur: null, sel: null, pend: null, snap: null, t: 0 }, c = $('ink'), sg = { signal: (c._ab && c._ab.abort(), c._ab = new AbortController()).signal }; if (d && typeof d === 'object' && !Array.isArray(d)) Object.keys(d).forEach(k => { I.d[k] = iOld(d[k]); });
   const at = e => { const r = c.getBoundingClientRect(), k = VU() / r.width; return [Math.round((e.clientX - r.left) * k), Math.round((e.clientY - r.top) * k)]; };
   const palm = e => e.pointerType === 'touch' && T.pen && Date.now() - T.pen < 120000; // 用過觸控筆之後，手掌和手指不會畫出線
   const live = () => { if (!I.raf) I.raf = requestAnimationFrame(() => { I.raf = 0; inkPaint(true); }); };
@@ -888,7 +888,7 @@ function inkOpen(tid, d) {
       const R = e.pointerType === 'mouse' ? 60 : 90; if (I.gp && gpAdd(q)) { k.gp = 1; return; } k.was = I.sel; if (mulDown(k, q, e.shiftKey)) return; if (I.ms) { const b = msBox(); if (iHyp(b[2], b[3], ...q) < R + 20) { k.mg = 's'; k.a = [b[0], b[1]]; k.O = I.ms.map(o => o.p.slice()); return; } if (q[0] > b[0] && q[0] < b[2] && q[1] > b[1] && q[1] < b[3]) { k.mg = 'm'; return; } msOff(); tPanel(); } const lh = namHit(q, I.sel); if (lh) { if (lh.o !== I.sel) iPick(lh.o); k.h = lh.h; return; } if (I.sel) { const h = iHand(I.sel).map(a => [iHyp(a[0], a[1], ...q), a[2]]).sort((a, b) => a[0] - b[0])[0]; if (h && h[0] < R) { k.h = h[1]; return; } }
       let b = null, m = R; iL().slice().reverse().forEach(o => { const d2 = iDist(o, ...q) * (o.k === 'grid' ? 3 : 1) + (o.k === 'grid' ? 20 : 0) + (o === I.sel ? -25 : 0) + (o.lk ? 24 : 0); if (d2 < m) { m = (o === I.sel ? d2 : Math.max(d2, 0)) + 4; b = o; } }); if (b && b.lk) { k.box = [...q, ...q]; k.lkb = b; } else { if (!b) k.box = [...q, ...q]; if (b !== I.sel || !b) iPick(b); }
     } else if (tool === 'draw') { k.s = iSnap(...q); I.sn = !!I.snap && !(T.board && ISET.bg && k.s[0] % 160 === 0 && k.s[1] % 160 === 0); } // sn：從現有的點開始拖，那個點就是圓心
-  });
+  }, sg);
   c.addEventListener('pointermove', e => {
     const k = I.cur; if (!k || e.pointerId !== k.id || k.palm || k.gp) return; if (e.pointerType === 'pen') T.pen = Date.now(); const q = at(e), far = iHyp(...q, ...k.q) > 26; if (k.mulShift) return;
     if (k.o && (k.o.k === 'p' || k.o.k === 'h')) { const L = e.getCoalescedEvents ? e.getCoalescedEvents() : [], p = k.o.p; let mv = 0; (L.length ? L : [e]).map(at).forEach(a => { const n = p.length; if (iHyp(a[0], a[1], p[n - 2], p[n - 1]) >= 5) p.push(a[0], a[1]); }); mv = iHyp(...q, ...(k.hp || k.q)); if (mv > 18) { k.hp = q; hold(k); } }
@@ -905,7 +905,7 @@ function inkOpen(tid, d) {
       k.l = q; iStale(); if (k.mv === 2) inkPaint(); else live(); return;
     } else if (k.tool === 'draw' && (far || k.o)) k.o = iShape(k.s, q);
     k.l = q; live();
-  });
+  }, sg);
   const up = e => {
     const k = I.cur; if (!k || e.pointerId !== k.id) return; I.cur = null; I.snap = null; clearTimeout(k.ht); if (k.tool === 'era' && !k.palm) { if (e.type !== 'pointercancel') iErase2([k.l, at(e)], k); if (k.er) { if (INK.sel && !iL().includes(INK.sel)) iPick(null); iDone(); } else inkPaint(true); return; } if (e.type === 'pointercancel' && !k.mv) { inkPaint(); return; }
     const tap = Math.hypot(e.clientX - k.sx, e.clientY - k.sy) < 6 && Date.now() - k.tm < 350;
@@ -917,7 +917,7 @@ function inkOpen(tid, d) {
     if (k.raw) { iPush(); iL().push(k.raw); iPush(); iL().pop(); iL().push(tidP(k.o) || k.raw); iDone(); return; } // 復原一次回到手畫的樣子
     if (k.o) { if (k.o.at) delete k.o.at; iAdd(k.o); }
   };
-  c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); return I;
+  c.addEventListener('pointerup', up, sg); c.addEventListener('pointercancel', up, sg); return I;
 }
 const iSh = () => (ISET.sh === 'circ' && ISET.cm ? 'c3' : ISET.sh === 'fn' ? 'ax' : ISET.sh === 'tree' ? 'ctr' : ISET.sh === 'dul' ? ISET.pk || 'cube' : ISET.sh); // 函數畫圖：先放坐標軸，再從功能表選函數
 const hypFit = o => { const p = o.p, x = (p[0] + p[2]) / 2, y = (p[1] + p[3]) / 2, W = Math.abs(p[2] - p[0]) / 2, H = Math.abs(p[3] - p[1]) / 2; let a = W / 2.2; for (let i = 0; i < 6; i++) a = W / Math.max(1.9, Math.min(2.5, 1 + 900 / Math.max(1, a))); const k = W / Math.max(1, a), b = H / k; o.p = [x - a, y - b, x + a, y + b].map(Math.round); }; // 拖的框＝整個雙曲線的範圍
@@ -15050,8 +15050,25 @@ window.DRAW = {
     b.addEventListener('wheel', e => { if (H && !e.ctrlKey && (e.target === H.cv || (e.target === H.w && !T.board)) && !(T.board && !tHalf())) { e.preventDefault(); H.scroll.scrollBy({ left: e.deltaX * (e.deltaMode ? 32 : 1), top: e.deltaY * (e.deltaMode ? 32 : 1), behavior: 'instant' }); } }, { passive: false });
     h.el.addEventListener('click', e => { if (!T || !T.board || tHalf()) return; const q = e.target.closest('.pj-mid .pj-btn'); if (q && PEEK.test(q.textContent)) { e.stopPropagation(); tBoard(false); } }, true);
   },
-  load(id) { // 換題：存舊的、開新的
-    if (INK) { leave(); inkSave(); } if (!H.zf) T.board = false; T.bp = 1; T.hk = null; H.st = null; H.on = T.tool !== 'hand'; const c = document.createElement('canvas'); c.id = 'ink'; c.className = T.tool !== 'hand' ? 'on' : ''; c.dataset.k = T.tool; c.setAttribute('aria-hidden', 'true'); c.addEventListener('contextmenu', e => e.preventDefault()); H.cv.replaceWith(c); H.cv = c; touchPan(c); INK = inkOpen(id, {}); const me = INK; if (ISET.dwo && T.tool === 'hand') { ISET.dwo = 0; isetSave(); } if (T.pan === 'sl' || T.pan === 'ms' || T.pan === 'sel') T.pan = ''; tStep();
+  off() { if (!INK) return null; leave(); reflow(1); inkSave(); return INK.d.q && INK.d.q.length ? JSON.parse(JSON.stringify({ q: INK.d.q }, (k, v) => (k === 'at' ? undefined : v))) : null; }, // 離開這一頁，交出筆跡
+  hold(x, y) { // 這時候不能換頁：正在寫、步驟做到一半、按在選取的圖上
+    if (!INK || !T) return true; if (INK.cur || INK.pend || INK.step || INK.gp || T.board || T.tool === 'hand') return true; if (x === undefined) return !!(INK.sel || INK.ms || T.pan || clipMode); if (!INK.sel && !INK.ms) return false;
+    const r = H.cv.getBoundingClientRect(), k = VU() / r.width, a = (x - r.left) * k, b = (y - r.top) * k, B = INK.ms ? msBox() : iBox(INK.sel); return a > B[0] - 160 && a < B[2] + 160 && b > B[1] - 160 && b < B[3] + 160;
+  },
+  snap(d, w, pu, asp) { // 沒在寫的頁：筆跡畫成一張圖。w 頁寬 px，pu 頁寬幾個單位，asp 高／寬；位置回傳成頁面的比例
+    if (!INK || !T || !d || !d.q || !d.q.length) return null; const K = INK, tb = T.board, L = iOld(JSON.parse(JSON.stringify(d.q))), V = pu * asp; let B = null, k;
+    L.forEach(o => { if (o.ah && o.ah.length === 7) shift(o, Math.round(o.ah[1] * pu) - o.ah[3], Math.round(o.ah[2] * V) - o.ah[4]); });
+    INK = { ...K, d: { q: L }, cur: null, sel: null, ms: null, prt: null, pend: null, step: null }; T.board = false;
+    try {
+      L.forEach(o => { if (o.hid) return; const e = o.k === 'p' || o.k === 'h' ? (o.sw || 200) / 2 + 8 : 260, b = o.k === 'line' || o.k === 'ray' ? [0, 0, pu, V] : iBox(o), q = [b[0] - e, b[1] - e, b[2] + e, b[3] + e]; B = B ? [Math.min(B[0], q[0]), Math.min(B[1], q[1]), Math.max(B[2], q[2]), Math.max(B[3], q[3])] : q; });
+      if (!B) return null; B = [Math.max(B[0], -pu), Math.max(B[1], -V), Math.min(B[2], 2 * pu), Math.min(B[3], 2 * V)]; const W = B[2] - B[0], Q = B[3] - B[1]; if (!(W > 1 && Q > 1)) return null;
+      k = Math.min(w / pu * Math.min(2, window.devicePixelRatio || 1), Math.sqrt(1.1e7 / (W * Q))); const c = document.createElement('canvas'); const X = Math.floor(B[0] * k), Y = Math.floor(B[1] * k); c.width = Math.ceil(W * k) + 1; c.height = Math.ceil(Q * k) + 1; const g = c.getContext('2d'); g.setTransform(k, 0, 0, k, -X, -Y); g.lineCap = g.lineJoin = 'round'; iAll(g);
+      const box = (e, l, t, a, b) => { e.style.cssText += `;position:absolute;left:${l / pu * 100}%;top:${t / V * 100}%;width:${a / pu * 100}%;height:${b / V * 100}%`; return e; }, zz = w / (pu * H.rem / 100), E = L.filter(o => o.k === 'cp' && !o.hid && !clipRas(o)).map(o => { const e = document.createElement('div'), n = document.createElement('div'), f = (o.p[2] - o.p[0]) / o.w; e.className = clipKl(o); n.className = 'clip-in'; n.style.cssText = `width:${o.w / 100}rem;height:${o.h / 100}rem;transform:scale(${f * zz});clip-path:${clipCss(o) || 'none'}`; e.append(n); clipFill(n, o, f * zz); return box(e, o.p[0], o.p[1], o.p[2] - o.p[0], o.p[3] - o.p[1]); });
+      return [...E, box(c, X / k, Y / k, c.width / k, c.height / k)];
+    } finally { INK = K; T.board = tb; }
+  },
+  load(id, keep) { // 換題：存舊的、開新的
+    if (INK) { leave(); inkSave(); } if (!H.zf) T.board = false; T.bp = 1; T.hk = null; H.st = null; H.on = T.tool !== 'hand'; if (!(keep && H.cv._tp)) { const c = document.createElement('canvas'); c._tp = 1; c.id = 'ink'; c.className = T.tool !== 'hand' ? 'on' : ''; c.dataset.k = T.tool; c.setAttribute('aria-hidden', 'true'); c.addEventListener('contextmenu', e => e.preventDefault()); H.cv.replaceWith(c); H.cv = c; touchPan(c); } INK = inkOpen(id, {}); const me = INK; if (ISET.dwo && T.tool === 'hand') { ISET.dwo = 0; isetSave(); } if (T.pan === 'sl' || T.pan === 'ms' || T.pan === 'sel') T.pan = ''; tStep();
     me.ready = inkLoad(id).then(d => { if (d) Object.keys(d).forEach(k0 => { const k = oldKey(k0), old = JSON.stringify(iOld(d[k0])); me.d[k] = [...JSON.parse(old), ...(me.d[k] || [])]; [me.u[k], me.r[k]].forEach(U => U && U.forEach((s, i) => { U[i] = JSON.stringify([...JSON.parse(old), ...JSON.parse(s)]); })); }); }).catch(() => {}).then(() => { me.loaded = 1; if (INK !== me) return; if (H.zf && T.board) { T.hk = null; hostStep(); } reflow(); layout(); pinOld(); inkPaint(); tFoot(); }); // 讀入期間寫的字接在舊筆跡後面
   },
   rezoom() { if (!H || !INK) return; iStale(); IGC = new WeakMap(); reflow(1); inkPaint(); ink0(); nibCur(); if (!T.board && (INK.sel || INK.ms)) tPanel(); },
