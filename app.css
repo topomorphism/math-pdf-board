@@ -1,0 +1,63 @@
+:root{color-scheme:light;--bg:#fff;--ink:#16181d;--sub:#5a6070;--line:#d9dde7;--soft:#f2f4fa;--blue:#2146c7;--blue2:#e4eafc;--ok:#0f7a55;--okb:#e3f4ec;--no:#c2371f;--nob:#fcebe6;--warn:#96590a;--warnb:#fcf0d8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1100px;margin:auto;padding-inline:clamp(16px,3vw,32px)}
+.top{background:var(--blue);color:#fff}.top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-block:14px}
+.top h1{font-size:clamp(22px,3vw,28px);font-weight:900;line-height:1.2;margin:0 auto 0 0}
+.top .btn{border-color:transparent}.top .btn.ghost{background:rgba(255,255,255,.16);color:#fff}
+main{padding-block:20px 64px}
+h2{font-size:18px;font-weight:900;margin:26px 0 8px}
+p{margin:0}.sub{color:var(--sub);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;min-height:44px;padding:8px 16px;font-size:16px;font-weight:700}
+.btn:hover{border-color:var(--blue)}.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.bad{background:var(--no);border-color:var(--no);color:#fff}.btn[disabled]{opacity:.45;cursor:default}
+.note{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--warnb);border-radius:12px;padding:10px 14px}.note span{flex:1 1 260px}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.file{display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:12px 14px;min-height:68px;align-content:center}
+.file:hover{border-color:var(--blue);background:var(--blue2)}.file b{font-size:17px;line-height:1.35;overflow-wrap:anywhere}.file .sub{font-size:13px}
+.fw{position:relative;display:grid}.fw .rm{position:absolute;right:8px;bottom:8px;min-height:36px;padding:2px 10px;font-size:14px}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:28px 18px;text-align:center;display:grid;gap:10px;justify-items:center;margin-top:20px}
+dialog{border:0;border-radius:16px;padding:20px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:var(--ink);box-shadow:0 12px 50px #0005}
+dialog::backdrop{background:#0006}
+dialog h2{margin:0 0 10px;font-size:20px}
+dialog form,dialog .col{display:grid;gap:12px}
+dialog label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--sub)}
+dialog input{font:inherit;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%;background:#fff}
+dialog ol{margin:0;padding-left:1.4em}dialog li{margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row.end{justify-content:flex-end}
+.err{color:var(--no);font-weight:700}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.toast{position:fixed;left:50%;top:64px;translate:-50% 0;z-index:3000;background:#16181d;color:#fff;border-radius:10px;padding:9px 16px;max-width:calc(100vw - 32px);box-shadow:0 6px 24px #0004;pointer-events:none}
+/* 上課畫面 */
+.pj{position:fixed;inset:0;height:100dvh;z-index:1000;background:#fff;color:var(--ink);display:flex;flex-direction:column;font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;text-align:left}
+.pj-top{display:flex;gap:6px 10px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line);background:var(--soft);flex:none}
+.pj-name{flex:0 1 auto;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:26vw}
+.pj-cls{flex:1 1 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:3px}
+.pj-g{display:flex;gap:4px;flex:none;align-items:center}
+.pj-btn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:4px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:700 15px/1.2 "Noto Sans TC",sans-serif;white-space:nowrap;cursor:pointer}
+.pj-btn:hover{border-color:var(--blue)}.pj-btn[aria-pressed=true],.pj-btn[aria-expanded=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.pj-btn[disabled]{opacity:.35;cursor:default}
+.pj-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--soft)}
+.pj-ar{font-size:24px;line-height:1;min-width:52px}.pj-count{font-variant-numeric:tabular-nums;min-width:84px}
+.st{flex:none;font-size:14px;font-weight:700;border:0;border-radius:8px;padding:6px 10px;min-height:36px;white-space:nowrap;background:var(--soft);color:var(--sub)}
+.st.ok{background:var(--okb);color:var(--ok)}.st.wait{background:var(--warnb);color:var(--warn)}.st.bad{background:var(--nob);color:var(--no)}
+.pj-scroll{overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;background:#e9ecf2!important}
+.pj-stage{display:grid;align-content:center;justify-content:safe center;min-width:100%;min-height:100%;width:max-content}
+.pg{position:relative;background:#fff;box-shadow:0 0 0 1px #c9cfdb}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pg .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:18px}
+.pj-list{position:absolute;z-index:80;left:8px;bottom:66px;width:min(680px,calc(100% - 16px));max-height:min(70%,620px);overflow:auto;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:10px;box-shadow:0 8px 30px #0003;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.pnset{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-bottom:8px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px}.pnset input{font:inherit;font-size:18px;width:84px;min-height:44px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.th{display:grid;gap:4px;justify-items:center;align-content:end;border:2px solid var(--line);border-radius:8px;background:#fff;padding:6px;min-height:80px;font-size:14px;font-weight:700}
+.th[aria-current=true]{border-color:var(--blue);background:var(--blue2)}
+.th canvas,.th i{display:block;max-width:100%;max-height:120px;border:1px solid var(--line);background:#fff}.th i{width:90px;height:56px}
+.th .ink{color:var(--blue)}
+.pj-menu{position:absolute;z-index:80;right:8px;top:60px;background:#fff;border:2px solid var(--blue);border-radius:12px;padding:10px;box-shadow:0 8px 30px #0003;display:grid;gap:6px}
+@media(max-width:900px){.pj-top{flex-wrap:wrap}.pj-cls{order:3;flex:1 0 100%}.pj-name{flex:1 1 0;max-width:none}.pj-btn{font-size:14px;padding:4px 8px}}
+/* 沒有金鑰時的畫面 */
+.lock{min-height:100dvh;display:grid;place-items:center;padding:16px;background:var(--soft)}
+.lock form{display:grid;gap:12px;width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}.lock h2{margin:0;font-size:22px}
+.lock label{display:grid;gap:4px;font-size:14px;font-weight:700;color:var(--sub)}.lock input{font:inherit;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:8px 12px;width:100%;background:#fff}

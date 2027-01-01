@@ -1,0 +1,5 @@
+exec(open('/home/claude/pdfb/test/tp.py',encoding='utf8').read())
+S='JSON.stringify({id:DRAW._.INK.id.slice(0,6)+DRAW._.INK.id.slice(40),q:(DRAW._.INK.d.q||[]).length,loaded:DRAW._.INK.loaded,name:PBT.P.f.path})'
+D='''new Promise(ok=>{const r=indexedDB.open("pb-ink");r.onsuccess=()=>{const q=r.result.transaction("ink").objectStore("ink").getAll();q.onsuccess=()=>ok(q.result.map(v=>v.id.slice(0,6)+v.id.slice(40)+":"+JSON.stringify(Object.fromEntries(Object.entries(v.d).map(([k,l])=>[k,l.length])))))}})'''
+with sync_playwright() as pw:
+    b,c=boot(pw); p=page(c); p.click('text=加入範例 PDF'); p.wait_for_selector('.file'); opn(p,'範例'); p.wait_for_timeout(600); tool(p,'pen'); pen(p,[(300,600),(600,640)]); print('寫完',p.evaluate(S)); p.wait_for_timeout(900); print(p.evaluate(D)); p.click('text=離開'); p.wait_for_timeout(600); print('離開',p.evaluate(D)); print(p.locator('.file').all_inner_texts()); opn(p,'範例'); print('0.5s',p.evaluate(S)); p.wait_for_timeout(1500); print('2s',p.evaluate(S)); p.screenshot(path='test/out/p2.png'); b.close()
